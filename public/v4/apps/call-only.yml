@@ -32,11 +32,11 @@ caproverOneClickApp:
         - id: $$cap_secret_key_base
           label: Secret Key Base
           description: The randomized string which is used to verify the integrity of signed cookies. Use `openssl rand -base64 32` to generate a key
-          defaultValue: secret
+          defaultValue: $$cap_gen_random_hex(32)
         - id: $$cap_calendso_encryption_key
           label: Secret Key Base
           description: Encryption key that will be used to encrypt CalDAV credentials, choose a random string, for example with `dd if=/dev/urandom bs=1K count=1 | md5sum`
-          defaultValue: secret
+          defaultValue: $$cap_gen_random_hex(32)
         - id: $$cap_postgres_user
           label: Postgres user
           defaultValue: user
