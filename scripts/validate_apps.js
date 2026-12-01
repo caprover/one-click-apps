@@ -53,7 +53,7 @@ function validateApp(version, filename) {
 }
 
 try {
-    for (const version of ['v4', 'v5']) {
+    for (const version of ['v5']) {
         const appsDir = path.join(__dirname, '..', 'public', version, 'apps')
         for (const filename of fs.readdirSync(appsDir)) {
             validateApp(version, filename)

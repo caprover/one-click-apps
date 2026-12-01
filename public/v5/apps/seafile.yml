@@ -90,3 +90,7 @@ caproverOneClickApp:
     documentation: >-
         This docker-compose is taken from
         https://manual.seafile.com/docker/deploy%20seafile%20with%20docker/
+
+caproverLegacyStartup:
+    $$cap_appname-memcached:
+        entrypoint: memcached -m 256

@@ -267,3 +267,9 @@ caproverOneClickApp:
           description: 'Check out their Docker page for the valid tags: https://hub.docker.com/_/redis?tab=tags'
           defaultValue: 8.2.0
           validRegex: /^([^\s^\/])+$/
+
+caproverLegacyStartup:
+    $$cap_appname-workers:
+        command: ['n8n', 'worker']
+    $$cap_appname-webhooks:
+        command: ['n8n', 'webhook']

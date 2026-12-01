@@ -86,3 +86,7 @@ caproverOneClickApp:
     isOfficial: true
     description: Web frontend for the Gramps genealogical research system.
     documentation: Taken from https://github.com/gramps-project/gramps-web-docs/blob/main/examples/docker-compose-base/docker-compose.yml
+
+caproverLegacyStartup:
+    $$cap_appname-celery:
+        command: celery -A gramps_webapi.celery worker --loglevel=INFO
