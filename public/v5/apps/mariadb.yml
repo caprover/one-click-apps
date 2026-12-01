@@ -1,15 +1,17 @@
 captainVersion: 5
 services:
     $$cap_appname-db:
+        image: mariadb:$$cap_mysql_version
+        command:
+            - --character-set-server=$$cap_charset
+            - --collation-server=$$cap_collation
+            - --skip-character-set-client-handshake
         volumes:
             - $$cap_appname-db-data:/var/lib/mysql
         restart: always
         environment:
             MYSQL_ROOT_PASSWORD: $$cap_db_pass
         caproverExtra:
-            dockerfileLines:
-                - FROM mariadb:$$cap_mysql_version
-                - CMD ["--character-set-server=$$cap_charset", "--collation-server=$$cap_collation", "--skip-character-set-client-handshake"]
             notExposeAsWebApp: 'true'
 caproverOneClickApp:
     variables:
@@ -37,3 +39,9 @@ caproverOneClickApp:
     isOfficial: true
     description: MariaDB Server is one of the most popular open source relational databases. It's made by the original developers of MySQL and guaranteed to stay open source
     documentation: Taken from https://hub.docker.com/_/mariadb.
+
+caproverLegacyStartup:
+    $$cap_appname-db:
+        dockerfileLines:
+            - FROM mariadb:$$cap_mysql_version
+            - CMD ["--character-set-server=$$cap_charset", "--collation-server=$$cap_collation", "--skip-character-set-client-handshake"]

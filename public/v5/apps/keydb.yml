@@ -1,15 +1,18 @@
 captainVersion: 5
 services:
     $$cap_appname:
+        image: eqalpha/keydb:$$cap_keydb_architecture_v$$cap_keydb_version
+        command:
+            - /bin/sh
+            - -c
+            - exec keydb-server /etc/keydb/keydb.conf --server-threads 4 --requirepass
+              "$KEYDB_PASSWORD"
         volumes:
             - $$cap_appname-keydb-data:/data
         restart: always
         environment:
             KEYDB_PASSWORD: $$cap_keydb_password
         caproverExtra:
-            dockerfileLines:
-                - FROM eqalpha/keydb:$$cap_keydb_architecture_v$$cap_keydb_version
-                - CMD exec keydb-server /etc/keydb/keydb.conf --server-threads 4 --requirepass "$KEYDB_PASSWORD"
             notExposeAsWebApp: 'true'
 caproverOneClickApp:
     variables:
@@ -36,3 +39,9 @@ caproverOneClickApp:
     isOfficial: true
     description: KeyDB is a high-performance fork of Redis, fully compatible with Redis and includes additional features such as multithreading
     documentation: Taken from https://hub.docker.com/r/eqalpha/keydb
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM eqalpha/keydb:$$cap_keydb_architecture_v$$cap_keydb_version
+            - CMD exec keydb-server /etc/keydb/keydb.conf --server-threads 4 --requirepass "$KEYDB_PASSWORD"

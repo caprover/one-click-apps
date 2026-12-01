@@ -1,87 +1,46 @@
 captainVersion: 5
 services:
     $$cap_appname:
+        image: gotenberg/gotenberg:$$cap_GOTENBERG_VERSION
+        command:
+            - /bin/sh
+            - -c
+            - gotenberg --api-port=$API_PORT --api-timeout=$API_TIMEOUT
+              --api-root-path=$API_ROOT_PATH --api-trace-header=$API_TRACE_HEADER
+              --api-disable-health-check-logging=$API_DISABLE_HEALTH_CHECK
+              --chromium-allow-file-access-from-files=$CHROMIUM_ALLOW_FILE_ACCESS_FROM_FILES
+              --chromium-allow-insecure-localhost=$CHROMIUM_ALLOW_INSECURE_LOCALHOST
+              --chromium-allow-list=$CHROMIUM_ALLOW_LIST
+              --chromium-deny-list=$CHROMIUM_DENY_LIST
+              --chromium-ignore-certificate-errors=$CHROMIUM_IGNORE_CERTIFICATE_ERRORS
+              --chromium-disable-web-security=$CHROMIUM_DISABLE_WEB_SECURITY
+              --chromium-incognito=$CHROMIUM_INCOGNITO
+              --chromium-host-resolver-rules=$CHROMIUM_HOST_RESOLVER_RULES
+              --chromium-proxy-server=$CHROMIUM_PROXY_SERVER
+              --chromium-disable-javascript=$CHROMIUM_DISABLE_JAVASCRIPT
+              --chromium-disable-routes=$CHROMIUM_DISABLE_ROUTES
+              --libreoffice-disable-routes=$LIBREOFFICE_DISABLE_ROUTES
+              --uno-listener-start-timeout=$LIBREOFFICE_LISTENER_START_TIMEOUT
+              --uno-listener-restart-threshold=$LIBREOFFICE_LISTENER_RESTART_THRESHOLD
+              --pdfengines-engines=$PDFENGINES_ENGINES
+              --pdfengines-disable-routes=$PDFENGINES_DISABLE_ROUTES
+              --webhook-allow-list=$WEBHOOK_ALLOW_LIST
+              --webhook-deny-list=$WEBHOOK_DENY_LIST
+              --webhook-error-allow-list=$WEBHOOK_ERROR_ALLOW_LIST
+              --webhook-error-deny-list=$WEBHOOK_ERROR_DENY_LIST
+              --webhook-max-retry=$WEBHOOK_MAX_RETRY
+              --webhook-retry-min-wait=$WEBHOOK_RETRY_MIN_WAIT
+              --webhook-retry-max-wait=$WEBHOOK_RETRY_MAX_WAIT
+              --webhook-client-timeout=$WEBHOOK_CLIENT_TIMEOUT
+              --webhook-disable=$WEBHOOK_DISABLE
+              --prometheus-collect-interval=$PROMETHEUS_COLLECT_INTERVAL
+              --prometheus-namespace=$PROMETHEUS_NAMESPACE
+              --prometheus-disable-collect=$PROMETHEUS_DISABLE_COLLECT
+              --prometheus-disable-route-logging=$PROMETHEUS_DISABLE_ROUTE_LOGGING
+              --log-format=$LOG_FORMAT --log-level=$LOG_LEVEL
+              --gotenberg-graceful-shutdown-duration=$GRACEFUL_SHUTDOWN_DURATION
         caproverExtra:
             containerHttpPort: $$cap_GOTENBERG_API_PORT
-            dockerfileLines:
-                - ARG VERSION
-                - FROM gotenberg/gotenberg:$VERSION
-                - ARG API_PORT
-                - ARG API_TIMEOUT
-                - ARG API_ROOT_PATH
-                - ARG API_TRACE_HEADER
-                - ARG API_DISABLE_HEALTH_CHECK
-                - ARG CHROMIUM_ALLOW_FILE_ACCESS_FROM_FILES
-                - ARG CHROMIUM_ALLOW_INSECURE_LOCALHOST
-                - ARG CHROMIUM_ALLOW_LIST
-                - ARG CHROMIUM_DENY_LIST
-                - ARG CHROMIUM_IGNORE_CERTIFICATE_ERRORS
-                - ARG CHROMIUM_DISABLE_WEB_SECURITY
-                - ARG CHROMIUM_INCOGNITO
-                - ARG CHROMIUM_HOST_RESOLVER_RULES
-                - ARG CHROMIUM_PROXY_SERVER
-                - ARG CHROMIUM_DISABLE_JAVASCRIPT
-                - ARG CHROMIUM_DISABLE_ROUTES
-                - ARG LIBREOFFICE_DISABLE_ROUTES
-                - ARG LIBREOFFICE_LISTENER_START_TIMEOUT
-                - ARG LIBREOFFICE_LISTENER_RESTART_THRESHOLD
-                - ARG PDFENGINES_ENGINES
-                - ARG PDFENGINES_DISABLE_ROUTES
-                - ARG WEBHOOK_ALLOW_LIST
-                - ARG WEBHOOK_DENY_LIST
-                - ARG WEBHOOK_ERROR_ALLOW_LIST
-                - ARG WEBHOOK_ERROR_DENY_LIST
-                - ARG WEBHOOK_MAX_RETRY
-                - ARG WEBHOOK_RETRY_MIN_WAIT
-                - ARG WEBHOOK_RETRY_MAX_WAIT
-                - ARG WEBHOOK_CLIENT_TIMEOUT
-                - ARG WEBHOOK_DISABLE
-                - ARG PROMETHEUS_COLLECT_INTERVAL
-                - ARG PROMETHEUS_NAMESPACE
-                - ARG PROMETHEUS_DISABLE_COLLECT
-                - ARG PROMETHEUS_DISABLE_ROUTE_LOGGING
-                - ARG LOG_FORMAT
-                - ARG LOG_LEVEL
-                - ARG GRACEFUL_SHUTDOWN_DURATION
-                - >-
-                    CMD gotenberg
-                    --api-port=$API_PORT
-                    --api-timeout=$API_TIMEOUT
-                    --api-root-path=$API_ROOT_PATH
-                    --api-trace-header=$API_TRACE_HEADER
-                    --api-disable-health-check-logging=$API_DISABLE_HEALTH_CHECK
-                    --chromium-allow-file-access-from-files=$CHROMIUM_ALLOW_FILE_ACCESS_FROM_FILES
-                    --chromium-allow-insecure-localhost=$CHROMIUM_ALLOW_INSECURE_LOCALHOST
-                    --chromium-allow-list=$CHROMIUM_ALLOW_LIST
-                    --chromium-deny-list=$CHROMIUM_DENY_LIST
-                    --chromium-ignore-certificate-errors=$CHROMIUM_IGNORE_CERTIFICATE_ERRORS
-                    --chromium-disable-web-security=$CHROMIUM_DISABLE_WEB_SECURITY
-                    --chromium-incognito=$CHROMIUM_INCOGNITO
-                    --chromium-host-resolver-rules=$CHROMIUM_HOST_RESOLVER_RULES
-                    --chromium-proxy-server=$CHROMIUM_PROXY_SERVER
-                    --chromium-disable-javascript=$CHROMIUM_DISABLE_JAVASCRIPT
-                    --chromium-disable-routes=$CHROMIUM_DISABLE_ROUTES
-                    --libreoffice-disable-routes=$LIBREOFFICE_DISABLE_ROUTES
-                    --uno-listener-start-timeout=$LIBREOFFICE_LISTENER_START_TIMEOUT
-                    --uno-listener-restart-threshold=$LIBREOFFICE_LISTENER_RESTART_THRESHOLD
-                    --pdfengines-engines=$PDFENGINES_ENGINES
-                    --pdfengines-disable-routes=$PDFENGINES_DISABLE_ROUTES
-                    --webhook-allow-list=$WEBHOOK_ALLOW_LIST
-                    --webhook-deny-list=$WEBHOOK_DENY_LIST
-                    --webhook-error-allow-list=$WEBHOOK_ERROR_ALLOW_LIST
-                    --webhook-error-deny-list=$WEBHOOK_ERROR_DENY_LIST
-                    --webhook-max-retry=$WEBHOOK_MAX_RETRY
-                    --webhook-retry-min-wait=$WEBHOOK_RETRY_MIN_WAIT
-                    --webhook-retry-max-wait=$WEBHOOK_RETRY_MAX_WAIT
-                    --webhook-client-timeout=$WEBHOOK_CLIENT_TIMEOUT
-                    --webhook-disable=$WEBHOOK_DISABLE
-                    --prometheus-collect-interval=$PROMETHEUS_COLLECT_INTERVAL
-                    --prometheus-namespace=$PROMETHEUS_NAMESPACE
-                    --prometheus-disable-collect=$PROMETHEUS_DISABLE_COLLECT
-                    --prometheus-disable-route-logging=$PROMETHEUS_DISABLE_ROUTE_LOGGING
-                    --log-format=$LOG_FORMAT
-                    --log-level=$LOG_LEVEL
-                    --gotenberg-graceful-shutdown-duration=$GRACEFUL_SHUTDOWN_DURATION
         environment:
             VERSION: $$cap_GOTENBERG_VERSION
             API_PORT: $$cap_GOTENBERG_API_PORT
@@ -308,3 +267,85 @@ caproverOneClickApp:
           description: Log level (`error`, `warn`, `info` or `debug`)
           defaultValue: info
           validRegex: /.{1,}/
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - ARG VERSION
+            - FROM gotenberg/gotenberg:$VERSION
+            - ARG API_PORT
+            - ARG API_TIMEOUT
+            - ARG API_ROOT_PATH
+            - ARG API_TRACE_HEADER
+            - ARG API_DISABLE_HEALTH_CHECK
+            - ARG CHROMIUM_ALLOW_FILE_ACCESS_FROM_FILES
+            - ARG CHROMIUM_ALLOW_INSECURE_LOCALHOST
+            - ARG CHROMIUM_ALLOW_LIST
+            - ARG CHROMIUM_DENY_LIST
+            - ARG CHROMIUM_IGNORE_CERTIFICATE_ERRORS
+            - ARG CHROMIUM_DISABLE_WEB_SECURITY
+            - ARG CHROMIUM_INCOGNITO
+            - ARG CHROMIUM_HOST_RESOLVER_RULES
+            - ARG CHROMIUM_PROXY_SERVER
+            - ARG CHROMIUM_DISABLE_JAVASCRIPT
+            - ARG CHROMIUM_DISABLE_ROUTES
+            - ARG LIBREOFFICE_DISABLE_ROUTES
+            - ARG LIBREOFFICE_LISTENER_START_TIMEOUT
+            - ARG LIBREOFFICE_LISTENER_RESTART_THRESHOLD
+            - ARG PDFENGINES_ENGINES
+            - ARG PDFENGINES_DISABLE_ROUTES
+            - ARG WEBHOOK_ALLOW_LIST
+            - ARG WEBHOOK_DENY_LIST
+            - ARG WEBHOOK_ERROR_ALLOW_LIST
+            - ARG WEBHOOK_ERROR_DENY_LIST
+            - ARG WEBHOOK_MAX_RETRY
+            - ARG WEBHOOK_RETRY_MIN_WAIT
+            - ARG WEBHOOK_RETRY_MAX_WAIT
+            - ARG WEBHOOK_CLIENT_TIMEOUT
+            - ARG WEBHOOK_DISABLE
+            - ARG PROMETHEUS_COLLECT_INTERVAL
+            - ARG PROMETHEUS_NAMESPACE
+            - ARG PROMETHEUS_DISABLE_COLLECT
+            - ARG PROMETHEUS_DISABLE_ROUTE_LOGGING
+            - ARG LOG_FORMAT
+            - ARG LOG_LEVEL
+            - ARG GRACEFUL_SHUTDOWN_DURATION
+            - >-
+                CMD gotenberg
+                --api-port=$API_PORT
+                --api-timeout=$API_TIMEOUT
+                --api-root-path=$API_ROOT_PATH
+                --api-trace-header=$API_TRACE_HEADER
+                --api-disable-health-check-logging=$API_DISABLE_HEALTH_CHECK
+                --chromium-allow-file-access-from-files=$CHROMIUM_ALLOW_FILE_ACCESS_FROM_FILES
+                --chromium-allow-insecure-localhost=$CHROMIUM_ALLOW_INSECURE_LOCALHOST
+                --chromium-allow-list=$CHROMIUM_ALLOW_LIST
+                --chromium-deny-list=$CHROMIUM_DENY_LIST
+                --chromium-ignore-certificate-errors=$CHROMIUM_IGNORE_CERTIFICATE_ERRORS
+                --chromium-disable-web-security=$CHROMIUM_DISABLE_WEB_SECURITY
+                --chromium-incognito=$CHROMIUM_INCOGNITO
+                --chromium-host-resolver-rules=$CHROMIUM_HOST_RESOLVER_RULES
+                --chromium-proxy-server=$CHROMIUM_PROXY_SERVER
+                --chromium-disable-javascript=$CHROMIUM_DISABLE_JAVASCRIPT
+                --chromium-disable-routes=$CHROMIUM_DISABLE_ROUTES
+                --libreoffice-disable-routes=$LIBREOFFICE_DISABLE_ROUTES
+                --uno-listener-start-timeout=$LIBREOFFICE_LISTENER_START_TIMEOUT
+                --uno-listener-restart-threshold=$LIBREOFFICE_LISTENER_RESTART_THRESHOLD
+                --pdfengines-engines=$PDFENGINES_ENGINES
+                --pdfengines-disable-routes=$PDFENGINES_DISABLE_ROUTES
+                --webhook-allow-list=$WEBHOOK_ALLOW_LIST
+                --webhook-deny-list=$WEBHOOK_DENY_LIST
+                --webhook-error-allow-list=$WEBHOOK_ERROR_ALLOW_LIST
+                --webhook-error-deny-list=$WEBHOOK_ERROR_DENY_LIST
+                --webhook-max-retry=$WEBHOOK_MAX_RETRY
+                --webhook-retry-min-wait=$WEBHOOK_RETRY_MIN_WAIT
+                --webhook-retry-max-wait=$WEBHOOK_RETRY_MAX_WAIT
+                --webhook-client-timeout=$WEBHOOK_CLIENT_TIMEOUT
+                --webhook-disable=$WEBHOOK_DISABLE
+                --prometheus-collect-interval=$PROMETHEUS_COLLECT_INTERVAL
+                --prometheus-namespace=$PROMETHEUS_NAMESPACE
+                --prometheus-disable-collect=$PROMETHEUS_DISABLE_COLLECT
+                --prometheus-disable-route-logging=$PROMETHEUS_DISABLE_ROUTE_LOGGING
+                --log-format=$LOG_FORMAT
+                --log-level=$LOG_LEVEL
+                --gotenberg-graceful-shutdown-duration=$GRACEFUL_SHUTDOWN_DURATION

@@ -47,6 +47,7 @@ function convertV4toV2(template) {
 function convertV5toV4(template, legacyStartup, name) {
     const services = {}
     const startupFields = ['command', 'entrypoint']
+    const overrideFields = [...startupFields, 'dockerfileLines', 'image']
 
     if (
         !legacyStartup ||
@@ -87,7 +88,7 @@ function convertV5toV4(template, legacyStartup, name) {
                 typeof override !== 'object' ||
                 Array.isArray(override) ||
                 Object.keys(override).some(
-                    (field) => !startupFields.includes(field)
+                    (field) => !overrideFields.includes(field)
                 )
             ) {
                 throw new Error(`Invalid legacy startup override for ${label}`)
@@ -95,7 +96,32 @@ function convertV5toV4(template, legacyStartup, name) {
 
             delete legacyService.command
             delete legacyService.entrypoint
-            Object.assign(legacyService, override)
+            const { dockerfileLines, image, ...legacyFields } = override
+
+            if (Object.hasOwn(override, 'dockerfileLines')) {
+                if (
+                    !Array.isArray(dockerfileLines) ||
+                    !dockerfileLines.length ||
+                    dockerfileLines.some((line) => typeof line !== 'string') ||
+                    (Object.hasOwn(override, 'image') &&
+                        typeof image !== 'string')
+                ) {
+                    throw new Error(`Invalid legacy Dockerfile for ${label}`)
+                }
+
+                delete legacyService.image
+                if (Object.hasOwn(override, 'image')) {
+                    legacyService.image = image
+                }
+                legacyService.caproverExtra = {
+                    ...legacyService.caproverExtra,
+                    dockerfileLines,
+                }
+            } else if (Object.hasOwn(override, 'image')) {
+                throw new Error(`Legacy image needs a Dockerfile for ${label}`)
+            }
+
+            Object.assign(legacyService, legacyFields)
         }
         services[serviceName] = legacyService
     }

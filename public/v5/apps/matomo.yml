@@ -1,6 +1,9 @@
 captainVersion: 5
 services:
     $$cap_appname-db:
+        image: mariadb:$$cap_mysql_version
+        command:
+            - --max-allowed-packet=64MB
         volumes:
             - $$cap_appname-db-data:/var/lib/mysql
         restart: always
@@ -10,9 +13,6 @@ services:
             MYSQL_PASSWORD: $$cap_db_pass
             MYSQL_RANDOM_ROOT_PASSWORD: true
         caproverExtra:
-            dockerfileLines:
-                - FROM mariadb:$$cap_mysql_version
-                - CMD ["--max-allowed-packet=64MB"]
             notExposeAsWebApp: 'true'
     $$cap_appname:
         depends_on:
@@ -55,3 +55,9 @@ caproverOneClickApp:
     isOfficial: true
     description: Matomo tracks online visits to one or more websites and displays reports on these visits for analysis
     documentation: Taken from https://hub.docker.com/_/matomo?tab=description
+
+caproverLegacyStartup:
+    $$cap_appname-db:
+        dockerfileLines:
+            - FROM mariadb:$$cap_mysql_version
+            - CMD ["--max-allowed-packet=64MB"]

@@ -67,6 +67,7 @@ Maintain apps and logos in `public/v5`. The build generates the v2, v3, and v4 c
 For every service with a `command` or `entrypoint`, explicitly describe its legacy startup behavior in the top-level `caproverLegacyStartup` map, keyed by the exact service name:
 - `true`: use the single startup field unchanged as the legacy `command` (including renaming an `entrypoint` to `command`). Only use this after checking the image's startup behavior and legacy parsing.
 - An object containing `command` and/or `entrypoint`: replace both startup fields with exactly the specified legacy fields. An empty object removes both fields. A legacy `entrypoint` is retained only for compatibility with existing templates.
+- An object containing `dockerfileLines`: restore a legacy Dockerfile while using an upstream `image` in v5. The generated legacy service drops the v5 image and startup fields unless they are explicitly included in the same override. Keep the Dockerfile's base image in sync with the v5 image when updating a template.
 
 For example:
 ```yaml

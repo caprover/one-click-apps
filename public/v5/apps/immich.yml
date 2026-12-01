@@ -2,9 +2,8 @@ captainVersion: 5
 
 services:
     $$cap_appname:
+        image: ghcr.io/immich-app/immich-server:$$cap_version
         caproverExtra:
-            dockerfileLines:
-                - FROM ghcr.io/immich-app/immich-server:$$cap_version
             containerHttpPort: 2283
         environment:
             DB_PASSWORD: $$cap_app_db_pass
@@ -99,3 +98,8 @@ caproverOneClickApp:
           description: Set to 'HDD' if your database is stored on a hard drive (not SSD). Leave empty for SSD (default).
           defaultValue: ''
           validRegex: /^(HDD|)$/
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM ghcr.io/immich-app/immich-server:$$cap_version

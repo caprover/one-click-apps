@@ -35,11 +35,14 @@ services:
             - $$cap_appname-lightning-rest-certificates:/etc/clightning_bitcoin_rest_certs
 
     $$cap_appname-postgres:
+        image: btcpayserver/postgres:$$cap_POSTGRES_VERSION
+        command:
+            - -c
+            - random_page_cost=1.0
+            - -c
+            - shared_preload_libraries=pg_stat_statements
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM btcpayserver/postgres:$$cap_POSTGRES_VERSION
-                - CMD ["-c", "random_page_cost=1.0", "-c", "shared_preload_libraries=pg_stat_statements"]
         environment:
             POSTGRES_HOST_AUTH_METHOD: $$cap_POSTGRES_HOST_AUTH_METHOD
         volumes:
@@ -445,3 +448,9 @@ caproverOneClickApp:
           description: Port of Ride The Lightning host.
           defaultValue: 3000
           validRegex: /.{1,}/
+
+caproverLegacyStartup:
+    $$cap_appname-postgres:
+        dockerfileLines:
+            - FROM btcpayserver/postgres:$$cap_POSTGRES_VERSION
+            - CMD ["-c", "random_page_cost=1.0", "-c", "shared_preload_libraries=pg_stat_statements"]

@@ -1,6 +1,16 @@
 captainVersion: 5
 services:
     $$cap_appname-db:
+        image: surrealdb/surrealdb:$$cap_surrealdb_version
+        command:
+            - start
+            - --user
+            - $$cap_db_user
+            - --pass
+            - $$cap_db_pass
+            - --bind
+            - 0.0.0.0:8000
+            - file://data/srdb.db
         volumes:
             - $$cap_appname-db-data:/data
         restart: always
@@ -9,10 +19,6 @@ services:
             PASS: $$cap_db_pass
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM surrealdb/surrealdb:$$cap_surrealdb_version
-                - EXPOSE 8000
-                - CMD ["start", "--user", "$$cap_db_user", "--pass", "$$cap_db_pass", "--bind","0.0.0.0:8000", "file://data/srdb.db"]
 caproverOneClickApp:
     variables:
         - id: $$cap_surrealdb_version
@@ -41,3 +47,10 @@ caproverOneClickApp:
     isOfficial: true
     description: SurrealDB is an innovative NewSQL cloud database, suitable for serverless applications, jamstack applications, single-page applications, and traditional applications.
     documentation: Taken from https://surrealdb.com/
+
+caproverLegacyStartup:
+    $$cap_appname-db:
+        dockerfileLines:
+            - FROM surrealdb/surrealdb:$$cap_surrealdb_version
+            - EXPOSE 8000
+            - CMD ["start", "--user", "$$cap_db_user", "--pass", "$$cap_db_pass", "--bind","0.0.0.0:8000", "file://data/srdb.db"]

@@ -12,15 +12,18 @@ services:
             notExposeAsWebApp: 'true'
 
     $$cap_appname:
+        image: mattermost/focalboard:$$cap_focalboard_version
+        command:
+            - /bin/sh
+            - -c
+            - printenv CONFIG_JSON > /opt/focalboard/config.json &&
+              /opt/focalboard/bin/focalboard-server
         environment:
             CONFIG_JSON: '{"serverRoot":"http://srv-captain--$$cap_appname:8000","port":8000,"dbtype":"postgres","dbconfig":"postgres://$$cap_postgres_user:$$cap_postgres_password@srv-captain--$$cap_appname-db/$$cap_postgres_db?sslmode=disable&connect_timeout=10","postgres_dbconfig":"dbname=$$cap_postgres_db sslmode=disable","useSSL":false,"webpath":"./pack","filespath":"./files","telemetry":false,"session_expire_time":2592000,"session_refresh_time":18000,"localOnly":false,"enableLocalMode":true,"localModeSocketLocation":"/var/tmp/focalboard_local.socket"}'
         depends_on:
             - $$cap_appname-db
         caproverExtra:
             containerHttpPort: '8000'
-            dockerfileLines:
-                - FROM mattermost/focalboard:$$cap_focalboard_version
-                - CMD printenv CONFIG_JSON > /opt/focalboard/config.json && /opt/focalboard/bin/focalboard-server
 
 caproverOneClickApp:
     variables:
@@ -64,3 +67,9 @@ caproverOneClickApp:
     documentation: >-
         This docker-compose is taken from
         https://github.com/mattermost/focalboard/blob/main/docker/docker-compose-db-nginx.yml
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM mattermost/focalboard:$$cap_focalboard_version
+            - CMD printenv CONFIG_JSON > /opt/focalboard/config.json && /opt/focalboard/bin/focalboard-server

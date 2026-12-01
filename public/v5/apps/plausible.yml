@@ -19,14 +19,17 @@ services:
             notExposeAsWebApp: 'true'
 
     $$cap_appname:
+        image: ghcr.io/plausible/community-edition:$$cap_PLAUSIBLE_VERSION
+        command:
+            - sh
+            - -c
+            - sleep 10 && /entrypoint.sh db createdb && /entrypoint.sh db migrate &&
+              /entrypoint.sh run
         depends_on:
             - $$cap_appname-postgres
             - $$cap_appname-clickhouse
         caproverExtra:
             containerHttpPort: '8000'
-            dockerfileLines:
-                - FROM ghcr.io/plausible/community-edition:$$cap_PLAUSIBLE_VERSION
-                - CMD ["sh", "-c", "sleep 10 && /entrypoint.sh db createdb && /entrypoint.sh db migrate && /entrypoint.sh run"]
         environment:
             BASE_URL: http://$$cap_appname.$$cap_root_domain
             SECRET_KEY_BASE: $$cap_gen_random_hex(64)
@@ -113,3 +116,9 @@ caproverOneClickApp:
     isOfficial: false
     description: Plausible is a lightweight and open-source website analytics tool.
     documentation: Taken from https://plausible.io/.
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM ghcr.io/plausible/community-edition:$$cap_PLAUSIBLE_VERSION
+            - CMD ["sh", "-c", "sleep 10 && /entrypoint.sh db createdb && /entrypoint.sh db migrate && /entrypoint.sh run"]

@@ -12,17 +12,27 @@ services:
         caproverExtra:
             notExposeAsWebApp: 'true'
     $$cap_appname-redis:
+        image: redis:alpine
+        command:
+            - /bin/sh
+            - -c
+            - exec redis-server --requirepass "$$cap_chatwoot_redis_password"
         volumes:
             - $$cap_appname-redis-data:/data
         restart: always
         environment:
             REDIS_PASSWORD: $$cap_chatwoot_redis_password
         caproverExtra:
-            dockerfileLines:
-                - FROM redis:alpine
-                - CMD exec redis-server --requirepass "$$cap_chatwoot_redis_password"
             notExposeAsWebApp: 'true'
     $$cap_appname-web:
+        image: chatwoot/chatwoot:$$cap_chatwoot_version
+        entrypoint:
+            - /bin/sh
+            - docker/entrypoints/rails.sh
+        command:
+            - /bin/sh
+            - -c
+            - bundle exec rails db:chatwoot_prepare; bundle exec rails s -b 0.0.0.0 -p 3000
         restart: always
         environment:
             RAILS_ENV: production
@@ -37,13 +47,15 @@ services:
             INSTALLATION_ENV: caprover
         caproverExtra:
             containerHttpPort: '3000'
-            dockerfileLines:
-                - FROM chatwoot/chatwoot:$$cap_chatwoot_version
-                - RUN chmod +x docker/entrypoints/rails.sh
-                - ENTRYPOINT ["docker/entrypoints/rails.sh"]
-                - EXPOSE 3000
-                - CMD bundle exec rails db:chatwoot_prepare; bundle exec rails s -b 0.0.0.0 -p 3000
     $$cap_appname-worker:
+        image: chatwoot/chatwoot:$$cap_chatwoot_version
+        entrypoint:
+            - /bin/sh
+            - docker/entrypoints/rails.sh
+        command:
+            - /bin/sh
+            - -c
+            - bundle exec sidekiq -C config/sidekiq.yml
         restart: always
         environment:
             RAILS_ENV: production
@@ -58,11 +70,6 @@ services:
             REDIS_PASSWORD: $$cap_chatwoot_redis_password
             INSTALLATION_ENV: caprover
         caproverExtra:
-            dockerfileLines:
-                - FROM chatwoot/chatwoot:$$cap_chatwoot_version
-                - RUN chmod +x docker/entrypoints/rails.sh
-                - ENTRYPOINT ["docker/entrypoints/rails.sh"]
-                - CMD bundle exec sidekiq -C config/sidekiq.yml
             notExposeAsWebApp: 'true'
 caproverOneClickApp:
     variables:
@@ -92,3 +99,22 @@ caproverOneClickApp:
     isOfficial: true
     description: Open-source customer support SaaS alternative to Intercom, Drift, Crisp
     documentation: 'Read more at: https://www.chatwoot.com/docs'
+
+caproverLegacyStartup:
+    $$cap_appname-redis:
+        dockerfileLines:
+            - FROM redis:alpine
+            - CMD exec redis-server --requirepass "$$cap_chatwoot_redis_password"
+    $$cap_appname-web:
+        dockerfileLines:
+            - FROM chatwoot/chatwoot:$$cap_chatwoot_version
+            - RUN chmod +x docker/entrypoints/rails.sh
+            - ENTRYPOINT ["docker/entrypoints/rails.sh"]
+            - EXPOSE 3000
+            - CMD bundle exec rails db:chatwoot_prepare; bundle exec rails s -b 0.0.0.0 -p 3000
+    $$cap_appname-worker:
+        dockerfileLines:
+            - FROM chatwoot/chatwoot:$$cap_chatwoot_version
+            - RUN chmod +x docker/entrypoints/rails.sh
+            - ENTRYPOINT ["docker/entrypoints/rails.sh"]
+            - CMD bundle exec sidekiq -C config/sidekiq.yml

@@ -32,11 +32,14 @@ services:
         volumes:
             - $$cap_appname-db:/var/lib/mysql
     $$cap_appname-cache:
+        image: redis:$$cap_REDIS_VERSION
+        command:
+            - /bin/sh
+            - -c
+            - redis-server --appendonly yes --replica-read-only no --requirepass
+              "$$cap_REDIS_PASSWORD"
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM redis:$$cap_REDIS_VERSION
-                - CMD redis-server --appendonly yes --replica-read-only no --requirepass "$$cap_REDIS_PASSWORD"
         volumes:
             - $$cap_appname-cache:/data
 caproverOneClickApp:
@@ -111,3 +114,9 @@ caproverOneClickApp:
           description: Password of the MySQL user.
           defaultValue: $$cap_gen_random_hex(16)
           validRegex: /^([^\s^\/])+$/
+
+caproverLegacyStartup:
+    $$cap_appname-cache:
+        dockerfileLines:
+            - FROM redis:$$cap_REDIS_VERSION
+            - CMD redis-server --appendonly yes --replica-read-only no --requirepass "$$cap_REDIS_PASSWORD"

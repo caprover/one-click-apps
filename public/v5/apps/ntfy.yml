@@ -52,11 +52,10 @@ caproverOneClickApp:
 services:
     # ntfy service
     $$cap_appname:
+        image: binwiederhier/ntfy:$$cap_appversion
+        command:
+            - serve
         # CapRover's special options
-        caproverExtra:
-            dockerfileLines:
-                - FROM binwiederhier/ntfy:$$cap_appversion
-                - CMD ["serve"]
 
         # Define volumes
         volumes:
@@ -64,3 +63,9 @@ services:
             - $$cap_appname-cache:/var/cache/ntfy
             # Volume containing database data and config
             - $$cap_appname-etc:/etc/ntfy
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM binwiederhier/ntfy:$$cap_appversion
+            - CMD ["serve"]

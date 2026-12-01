@@ -2,6 +2,12 @@ captainVersion: 5
 
 services:
     $$cap_appname:
+        image: papercups/papercups:$$cap_papercups_tag
+        entrypoint:
+            - /bin/sh
+            - -c
+            - sh -c "sleep 10 && /entrypoint.sh db createdb && /entrypoint.sh db migrate
+              && echo 'running' && /entrypoint.sh run"
         depends_on:
             - $$cap_appname-db
         environment:
@@ -34,9 +40,6 @@ services:
 
         caproverExtra:
             containerHttpPort: '4000'
-            dockerfileLines:
-                - FROM papercups/papercups:$$cap_papercups_tag
-                - ENTRYPOINT sh -c "sleep 10 && /entrypoint.sh db createdb && /entrypoint.sh db migrate && echo 'running' && /entrypoint.sh run"
 
     $$cap_appname-db:
         image: postgres:$$cap_postgres_tag
@@ -155,3 +158,9 @@ caproverOneClickApp:
     documentation: >-
         This docker-compose is taken from https://github.com/papercups-io/papercups/blob/master/docker-compose.prod.yml
         Papercups's example environment https://github.com/papercups-io/papercups/blob/master/.env.example
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM papercups/papercups:$$cap_papercups_tag
+            - ENTRYPOINT sh -c "sleep 10 && /entrypoint.sh db createdb && /entrypoint.sh db migrate && echo 'running' && /entrypoint.sh run"

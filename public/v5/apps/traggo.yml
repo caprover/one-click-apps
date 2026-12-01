@@ -1,6 +1,7 @@
 captainVersion: 5
 services:
     $$cap_appname:
+        image: traggo/server:$$cap_traggo_version
         volumes:
             - $$cap_appname-data:/opt/traggo/data
         restart: always
@@ -9,8 +10,6 @@ services:
             TRAGGO_DEFAULT_USER_PASS: $$cap_traggo_pw
         caproverExtra:
             containerHttpPort: '3030'
-            dockerfileLines:
-                - FROM traggo/server:$$cap_traggo_version
 caproverOneClickApp:
     variables:
         - id: $$cap_traggo_version
@@ -37,3 +36,8 @@ caproverOneClickApp:
     isOfficial: true
     description: Traggo is a simple tag-based time tracking tool. In Traggo there are no tasks, only tagged time spans.
     documentation: Taken from https://traggo.net/install/
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM traggo/server:$$cap_traggo_version

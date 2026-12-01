@@ -1,6 +1,11 @@
 captainVersion: 5
 services:
     $$cap_appname:
+        image: archivebox/archivebox:$$cap_archivebox_version
+        command:
+            - server
+            - --quick-init
+            - 0.0.0.0:8000
         documentation: Taken from https://docs.archivebox.io/en/latest/Docker.html and https://docs.archivebox.io/en/latest/Configuration.html?highlight=Configuration#configuration
         volumes:
             - $$cap_appname-data:/data
@@ -9,9 +14,6 @@ services:
             MEDIA_MAX_SIZE: $$cap_max_size_in_mo
         restart: always
         caproverExtra:
-            dockerfileLines:
-                - FROM archivebox/archivebox:$$cap_archivebox_version
-                - CMD ["server", "--quick-init", "0.0.0.0:8000"]
             containerHttpPort: '8000'
 caproverOneClickApp:
     variables:
@@ -38,3 +40,9 @@ caproverOneClickApp:
     displayName: ArchiveBox
     isOfficial: true
     description: Open-source self-hosted web archiving.
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM archivebox/archivebox:$$cap_archivebox_version
+            - CMD ["server", "--quick-init", "0.0.0.0:8000"]
