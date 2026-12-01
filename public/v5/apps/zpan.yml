@@ -67,3 +67,6 @@ caproverOneClickApp:
     isOfficial: true
     description: Open-source file hosting for S3-compatible storage with web drive, sharing, WebDAV, image hosting, and downloader workflows.
     documentation: https://github.com/saltbo/zpan
+
+caproverLegacyStartup:
+    $$cap_appname-downloader: true

@@ -260,3 +260,6 @@ caproverOneClickApp:
     isOfficial: true
     description: An open, extensible, wiki for your team built using React and Node.js.
     documentation: Taken from https://github.com/outline/outline
+
+caproverLegacyStartup:
+    $$cap_appname-redis: true

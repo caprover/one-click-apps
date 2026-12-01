@@ -424,3 +424,6 @@ caproverOneClickApp:
     isOfficial: true
     description: Paperless-ngx is a community-supported document management system that transforms your physical documents into a searchable online archive so you can keep, well, less paper.
     documentation: https://docs.paperless-ngx.com/
+
+caproverLegacyStartup:
+    $$cap_appname-gotenberg: true

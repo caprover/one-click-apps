@@ -111,3 +111,7 @@ caproverOneClickApp:
           defaultValue: $$cap_gen_random_hex(24)
           description: Credentials Louez uses to read and write product images.
           validRegex: /.{8,}/
+
+caproverLegacyStartup:
+    $$cap_appname-storage:
+        command: sh -c 'mkdir -p /data/louez && exec minio server /data'

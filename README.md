@@ -1,11 +1,11 @@
 ## Repo for CapRover One Click Apps
 
 ### How to create a one-click app (as of v1.8.0):
-First, have a look at [this simple example](https://github.com/caprover/one-click-apps/blob/master/public/v4/apps/privatebin.yml). Now, read on for more details:
+First, have a look at [this simple example](https://github.com/caprover/one-click-apps/blob/master/public/v5/apps/privatebin.yml). Now, read on for more details:
 
 
 - Find/create a docker-compose file for the app you're interested in.
-- Add `captainVersion: 4` to the very top of the yaml file.
+- Add `captainVersion: 5` to the very top of the yaml file.
 - Add this section to the end of the yaml file:
 ```yaml
 caproverOneClickApp:
@@ -50,6 +50,7 @@ Even though, the format used by One Click apps is Docker Compose, not all parame
 - `depends_on`
 - `hostname`
 - `command`
+- `entrypoint`
 - `cap_add`
 
 Other parameters are currently being ignored by CapRover. If you need a particular parameter, please file an issue, and we'll add it to the respected list.
@@ -59,6 +60,26 @@ Aside the the Docker Compose template, services have a special subsection specif
 - `containerHttpPort` is useful when the underlying service uses a custom port for HTTP. If not provided, the default will be `"80"`
 - `notExposeAsWebApp` can be set to `"true"` when the underlying service is not an HTTP app. This is useful for databases and other internally used services.
 - `websocketSupport` can be set to `"true"` to automatically enable Websocket Support. Only supported in versions 1.12+
+
+### Legacy catalog compatibility
+Maintain apps and logos in `public/v5`. The build generates the v2, v3, and v4 catalogs from these sources. v5 uses Docker Compose startup semantics: `entrypoint` replaces the image entrypoint, and `command` supplies arguments. Older CapRover versions treat `command` as an entrypoint override and ignore `entrypoint`.
+
+For every service with a `command` or `entrypoint`, explicitly describe its legacy startup behavior in the top-level `caproverLegacyStartup` map, keyed by the exact service name:
+- `true`: use the single startup field unchanged as the legacy `command` (including renaming an `entrypoint` to `command`). Only use this after checking the image's startup behavior and legacy parsing.
+- An object containing `command` and/or `entrypoint`: replace both startup fields with exactly the specified legacy fields. An empty object removes both fields. A legacy `entrypoint` is retained only for compatibility with existing templates.
+
+For example:
+```yaml
+services:
+    $cap_appname:
+        image: example/app
+        command: ['worker']
+caproverLegacyStartup:
+    $cap_appname:
+        command: ['example-app', 'worker']
+```
+
+The build removes this map from every published template. It also rejects missing compatibility decisions. Test both catalog versions when changing startup fields or an image's version.
 
 ### Icon
 - Make sure you add an app icon to the logos directory!

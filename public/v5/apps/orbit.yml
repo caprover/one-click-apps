@@ -183,3 +183,9 @@ caproverOneClickApp:
         Open-source issues, projects, sprints, docs and files with realtime
         collaboration and an OAuth MCP endpoint.
     documentation: https://github.com/Noveum/orbit/blob/containers-2026.09.24/docs/container-catalogs.md
+
+caproverLegacyStartup:
+    $$cap_appname-redis: true
+    $$cap_appname-storage: true
+    $$cap_appname-realtime: true
+    $$cap_appname-scheduler: true

@@ -192,3 +192,11 @@ caproverOneClickApp:
         Authentik is an open-source Identity Provider that unifies your identity needs into a single platform,
         replacing Okta, Active Directory, and auth0. Supports SAML, OIDC, OAuth2, SCIM and LDAP.
     documentation: https://docs.goauthentik.io/docs/installation/docker-compose
+
+caproverLegacyStartup:
+    $$cap_appname-redis: true
+    $$cap_appname-init: true
+    $$cap_appname:
+        command: ['dumb-init', '--', 'ak', 'server']
+    $$cap_appname-worker:
+        command: ['dumb-init', '--', 'ak', 'worker']

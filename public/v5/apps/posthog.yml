@@ -339,3 +339,15 @@ caproverOneClickApp:
     isOfficial: false
     description: 🦔 PostHog provides open-source product analytics, session recording, feature flagging and A/B testing that you can self-host.
     documentation: https://posthog.com/docs
+
+caproverLegacyStartup:
+    $$cap_appname-redis:
+        command: sh -c "redis-server --maxmemory-policy allkeys-lru --maxmemory 200mb"
+    $$cap_appname-redis7:
+        command: sh -c "redis-server --maxmemory-policy allkeys-lru --maxmemory 200mb"
+    $$cap_appname-worker: true
+    $$cap_appname-objectstorage:
+        command: sh -c 'mkdir -p /data/posthog && minio server --address ":19000" --console-address ":19001" /data'
+    $$cap_appname-plugin: true
+    $$cap_appname-web: true
+    $$cap_appname-temporal-django-worker: true

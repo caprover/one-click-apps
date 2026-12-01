@@ -32,3 +32,7 @@ caproverOneClickApp:
     isOfficial: true
     description: Redis is an in-memory data structure store, used as a database, cache and message broker
     documentation: Taken from https://hub.docker.com/_/redis
+
+caproverLegacyStartup:
+    $$cap_appname:
+        command: ['sh', '-c', 'redis-server --requirepass $REDIS_PASSWORD']

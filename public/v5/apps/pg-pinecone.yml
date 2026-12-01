@@ -48,3 +48,6 @@ caproverOneClickApp:
     isOfficial: true
     description: PostgreSQL 18 with pg_pinecone. Same SQL as pgvector, and the rows stay in Postgres.
     documentation: https://docs.pinecone.io/guides/pg-pinecone/overview
+
+caproverLegacyStartup:
+    $$cap_appname: true

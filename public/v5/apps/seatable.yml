@@ -99,3 +99,7 @@ caproverOneClickApp:
     documentation: >-
         This docker-compose is taken from
         https://manual.seatable.io/docker/Developer-Edition/Deploy%20SeaTable-DE%20with%20Docker/
+
+caproverLegacyStartup:
+    $$cap_appname-memcached:
+        entrypoint: memcached -m 256

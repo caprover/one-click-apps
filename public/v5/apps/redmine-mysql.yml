@@ -76,3 +76,6 @@ caproverOneClickApp:
         Redmine is a flexible project management web application written using Ruby on Rails framework. This app is packaged with MySQL.
     documentation: >-
         More information on initial configuration can be found at https://www.redmine.org/projects/redmine/wiki/RedmineInstall#Configuration. This template was developed using variables from https://hub.docker.com/_/redmine?tab=description.
+
+caproverLegacyStartup:
+    $$cap_appname-db: true

@@ -163,3 +163,7 @@ caproverOneClickApp:
     isOfficial: true
     description: Nextcloud is a suite of client-server software for creating and using file hosting services
     documentation: Taken from https://hub.docker.com/_/nextcloud
+
+caproverLegacyStartup:
+    $$cap_appname-cron:
+        command: ['sh', '-c', '/cron.sh']

@@ -58,3 +58,16 @@ caproverOneClickApp:
     isOfficial: true
     description: Run rclone's Web GUI on CapRover with persistent configuration for S3, Google Drive, OneDrive, WebDAV, and other storage providers.
     documentation: Official documentation at https://rclone.org/gui/ and https://rclone.org/commands/rclone_rcd/
+
+caproverLegacyStartup:
+    '$$cap_appname':
+        command:
+            [
+                'rclone',
+                'rcd',
+                '--rc-web-gui',
+                '--rc-web-gui-no-open-browser',
+                '--rc-addr',
+                ':5572',
+                '-v',
+            ]

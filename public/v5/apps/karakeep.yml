@@ -105,3 +105,13 @@ caproverOneClickApp:
 volumes:
     - $$cap_appname-data
     - $$cap_appname-meilisearch-data
+
+caproverLegacyStartup:
+    $$cap_appname-chrome:
+        command:
+            - /usr/local/bin/chrome-entrypoint.sh
+            - --disable-gpu
+            - --disable-dev-shm-usage
+            - --hide-scrollbars
+            - --disable-blink-features=AutomationControlled
+            - --window-size=1440,900

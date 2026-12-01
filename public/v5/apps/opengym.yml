@@ -144,3 +144,6 @@ caproverOneClickApp:
     isOfficial: true
     description: Self-hosted workout and body-weight tracker with routines, exercise animations, progress charts, passkey sign-in and mobile sync. Your data stays on your server.
     documentation: https://github.com/DuarteSantos8/openGym
+
+caproverLegacyStartup:
+    $$cap_appname: true

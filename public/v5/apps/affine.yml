@@ -164,3 +164,6 @@ caproverOneClickApp:
     isOfficial: false
     description: Affine is a next-gen knowledge base that brings planning, sorting, and creating all together.
     documentation: https://docs.affine.pro/docs/self-host
+
+caproverLegacyStartup:
+    $$cap_appname-migration-delete-me-after-install: true
