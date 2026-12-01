@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     $$cap_appname:
         image: ghcr.io/flaresolverr/flaresolverr:$$cap_flaresolverr_version

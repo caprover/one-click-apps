@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     $$cap_appname:
         image: ghcr.io/byo-software/steam-openid-connect-provider:sha-c8305ce

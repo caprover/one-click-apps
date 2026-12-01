@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     $$cap_appname-db:
         image: ghcr.io/ferretdb/postgres-documentdb:$$cap_postgres_version

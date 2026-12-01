@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     $$cap_appname:
         image: ghcr.io/meeb/tubesync:$$cap_tubesync_version

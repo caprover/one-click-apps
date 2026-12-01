@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     $$cap_appname:
         image: lscr.io/linuxserver/openvscode-server:$$cap_openvscode_server_version

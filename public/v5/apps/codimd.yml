@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     $$cap_appname-mariadb:
         image: linuxserver/mariadb:110.4.14mariabionic-ls77
