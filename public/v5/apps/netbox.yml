@@ -15,15 +15,17 @@ services:
             notExposeAsWebApp: 'true'
 
     $$cap_appname-redis:
+        image: redis:$$cap_redis_version
+        command:
+            - /bin/sh
+            - -c
+            - exec redis-server --requirepass "$$cap_redis_password"
         volumes:
             - $$cap_appname-redis-data:/data
         restart: always
         environment:
             REDIS_PASSWORD: $$cap_redis_password
         caproverExtra:
-            dockerfileLines:
-                - FROM redis:$$cap_redis_version
-                - CMD exec redis-server --requirepass "$$cap_redis_password"
             notExposeAsWebApp: 'true'
 
     $$cap_appname:
@@ -117,3 +119,9 @@ caproverOneClickApp:
     isOfficial: false
     description: IP address management (IPAM) and data center infrastructure management (DCIM) tool
     documentation: 'Read more at: https://docs.linuxserver.io/images/docker-netbox'
+
+caproverLegacyStartup:
+    $$cap_appname-redis:
+        dockerfileLines:
+            - FROM redis:$$cap_redis_version
+            - CMD exec redis-server --requirepass "$$cap_redis_password"

@@ -26,11 +26,11 @@ services:
         volumes:
             - $$cap_appname-db:/var/lib/postgresql/data
     $$cap_appname-ui:
+        image: ghcr.io/formancehq/ledger:$$cap_FORMANCE_LEDGER_VERSION
+        command:
+            - ui
         caproverExtra:
             containerHttpPort: 3078
-            dockerfileLines:
-                - FROM ghcr.io/formancehq/ledger:$$cap_FORMANCE_LEDGER_VERSION
-                - CMD ["ui"]
         environment:
             NUMARY_UI_HTTP_BIND_ADDRESS: '0.0.0.0:3078'
         depends_on:
@@ -87,3 +87,9 @@ caproverOneClickApp:
           description: Password of the database user.
           defaultValue: $$cap_gen_random_hex(16)
           validRegex: /.{1,}/
+
+caproverLegacyStartup:
+    $$cap_appname-ui:
+        dockerfileLines:
+            - FROM ghcr.io/formancehq/ledger:$$cap_FORMANCE_LEDGER_VERSION
+            - CMD ["ui"]

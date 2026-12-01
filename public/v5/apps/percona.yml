@@ -8,9 +8,6 @@ services:
         environment:
             MYSQL_ROOT_PASSWORD: $$cap_db_pass
         caproverExtra:
-            dockerfileLines:
-                - FROM percona:$$cap_percona_version
-                - CMD ["--character-set-server=$$cap_charset", "--collation-server=$$cap_collation", "--skip-character-set-client-handshake"]
             notExposeAsWebApp: 'true'
 caproverOneClickApp:
     variables:
@@ -39,3 +36,10 @@ caproverOneClickApp:
     isOfficial: true
     description: Percona Server for MySQL is a fork of the MySQL relational database management system created by Percona.
     documentation: https://www.percona.com/software/mysql-database/percona-server
+
+caproverLegacyStartup:
+    $$cap_appname:
+        image: percona:$$cap_percona_version
+        dockerfileLines:
+            - FROM percona:$$cap_percona_version
+            - CMD ["--character-set-server=$$cap_charset", "--collation-server=$$cap_collation", "--skip-character-set-client-handshake"]

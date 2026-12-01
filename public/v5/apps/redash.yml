@@ -1,11 +1,11 @@
 captainVersion: 5
 services:
     $$cap_appname:
+        image: redash/redash:$$cap_REDASH_VERSION
+        command:
+            - server
         caproverExtra:
             containerHttpPort: 5000
-            dockerfileLines:
-                - FROM redash/redash:$$cap_REDASH_VERSION
-                - CMD ["server"]
         environment:
             REDASH_WEB_WORKERS: $$cap_REDASH_WEB_WORKERS
             REDASH_HOST: http://$$cap_appname.$$cap_root_domain
@@ -24,11 +24,11 @@ services:
             - $$cap_appname-db
             - $$cap_appname-queue
     $$cap_appname-scheduler:
+        image: redash/redash:$$cap_REDASH_VERSION
+        command:
+            - scheduler
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM redash/redash:$$cap_REDASH_VERSION
-                - CMD ["scheduler"]
         environment:
             QUEUES: celery
             WORKERS_COUNT: $$cap_REDASH_SCHEDULER_WORKERS
@@ -38,11 +38,11 @@ services:
             - $$cap_appname-db
             - $$cap_appname-queue
     $$cap_appname-scheduled-worker:
+        image: redash/redash:$$cap_REDASH_VERSION
+        command:
+            - worker
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM redash/redash:$$cap_REDASH_VERSION
-                - CMD ["worker"]
         environment:
             QUEUES: scheduled_queries,schemas
             WORKERS_COUNT: $$cap_REDASH_SCHEDULED_WORKERS
@@ -52,11 +52,11 @@ services:
             - $$cap_appname-db
             - $$cap_appname-queue
     $$cap_appname-adhoc-worker:
+        image: redash/redash:$$cap_REDASH_VERSION
+        command:
+            - worker
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM redash/redash:$$cap_REDASH_VERSION
-                - CMD ["worker"]
         environment:
             QUEUES: queries
             WORKERS_COUNT: $$cap_REDASH_ADHOC_WORKERS
@@ -185,3 +185,21 @@ caproverOneClickApp:
           description: Password of the PostgreSQL user.
           defaultValue: $$cap_gen_random_hex(16)
           validRegex: /.{1,}/
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM redash/redash:$$cap_REDASH_VERSION
+            - CMD ["server"]
+    $$cap_appname-scheduler:
+        dockerfileLines:
+            - FROM redash/redash:$$cap_REDASH_VERSION
+            - CMD ["scheduler"]
+    $$cap_appname-scheduled-worker:
+        dockerfileLines:
+            - FROM redash/redash:$$cap_REDASH_VERSION
+            - CMD ["worker"]
+    $$cap_appname-adhoc-worker:
+        dockerfileLines:
+            - FROM redash/redash:$$cap_REDASH_VERSION
+            - CMD ["worker"]

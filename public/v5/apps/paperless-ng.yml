@@ -74,13 +74,15 @@ services:
 
     # Redis
     $$cap_appname-redis:
+        image: redis:$$cap_redis_version
+        command:
+            - /bin/sh
+            - -c
+            - exec redis-server
         volumes:
             - $$cap_appname-redis-data:/data
         restart: always
         caproverExtra:
-            dockerfileLines:
-                - FROM redis:$$cap_redis_version
-                - CMD exec redis-server
             notExposeAsWebApp: 'true'
 
     # Database
@@ -347,3 +349,9 @@ caproverOneClickApp:
     isOfficial: true
     description: Paperless is an application by Daniel Quinn and others that indexes your scanned documents and allows you to easily search for documents and store metadata alongside your documents.
     documentation: https://paperless-ng.readthedocs.io/en/latest/
+
+caproverLegacyStartup:
+    $$cap_appname-redis:
+        dockerfileLines:
+            - FROM redis:$$cap_redis_version
+            - CMD exec redis-server

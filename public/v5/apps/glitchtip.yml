@@ -10,14 +10,21 @@ services:
         caproverExtra:
             notExposeAsWebApp: 'true'
     $$cap_appname-redis:
+        image: redis:$$cap_REDIS_VERSION
+        command:
+            - /bin/sh
+            - -c
+            - exec redis-server --requirepass "$$cap_REDIS_PASSWORD"
         environment:
             REDIS_PASSWORD: $$cap_REDIS_PASSWORD
         caproverExtra:
-            dockerfileLines:
-                - FROM redis:$$cap_REDIS_VERSION
-                - CMD exec redis-server --requirepass "$$cap_REDIS_PASSWORD"
             notExposeAsWebApp: 'true'
     $$cap_appname:
+        image: glitchtip/glitchtip:$$cap_GLITCHTIP_VERSION
+        command:
+            - /bin/sh
+            - -c
+            - ./manage.py migrate && ./bin/start.sh
         depends_on:
             - $$cap_appname-postgres
             - $$cap_appname-redis
@@ -32,10 +39,12 @@ services:
             CELERY_WORKER_CONCURRENCY: $$cap_CELERY_WORKER_CONCURRENCY
         caproverExtra:
             containerHttpPort: '8000'
-            dockerfileLines:
-                - FROM glitchtip/glitchtip:$$cap_GLITCHTIP_VERSION
-                - CMD ./manage.py migrate && ./bin/start.sh
     $$cap_appname-worker:
+        image: glitchtip/glitchtip:$$cap_GLITCHTIP_VERSION
+        command:
+            - /bin/sh
+            - -c
+            - ./bin/run-celery-with-beat.sh
         depends_on:
             - $$cap_appname-postgres
             - $$cap_appname-redis
@@ -49,9 +58,6 @@ services:
             DEFAULT_FROM_EMAIL: $$cap_FROM_EMAIL
             CELERY_WORKER_CONCURRENCY: $$cap_CELERY_WORKER_CONCURRENCY
         caproverExtra:
-            dockerfileLines:
-                - FROM glitchtip/glitchtip:$$cap_GLITCHTIP_VERSION
-                - CMD ./bin/run-celery-with-beat.sh
             notExposeAsWebApp: 'true'
 caproverOneClickApp:
     variables:
@@ -112,3 +118,17 @@ caproverOneClickApp:
     isOfficial: true
     description: Simple, open source error tracking.
     documentation: This docker-compose is taken from https://glitchtip.com/assets/docker-compose.sample.yml
+
+caproverLegacyStartup:
+    $$cap_appname-redis:
+        dockerfileLines:
+            - FROM redis:$$cap_REDIS_VERSION
+            - CMD exec redis-server --requirepass "$$cap_REDIS_PASSWORD"
+    $$cap_appname:
+        dockerfileLines:
+            - FROM glitchtip/glitchtip:$$cap_GLITCHTIP_VERSION
+            - CMD ./manage.py migrate && ./bin/start.sh
+    $$cap_appname-worker:
+        dockerfileLines:
+            - FROM glitchtip/glitchtip:$$cap_GLITCHTIP_VERSION
+            - CMD ./bin/run-celery-with-beat.sh

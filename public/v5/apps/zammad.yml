@@ -59,6 +59,12 @@ caproverOneClickApp:
 
 services:
     $$cap_appname-backup:
+        image: zammad/zammad-docker-compose:zammad-postgresql-$$cap_zammad_VERSION
+        entrypoint: []
+        command:
+            - /bin/sh
+            - -c
+            - /usr/local/bin/backup.sh zammad-backup
         restart: always
         depends_on:
             - $$cap_appname-railsserver
@@ -77,10 +83,6 @@ services:
             - $$cap_appname-data:/opt/zammad
         caproverExtra:
             notExposeAsWebApp: true
-            dockerfileLines:
-                - FROM zammad/zammad-docker-compose:zammad-postgresql-$$cap_zammad_VERSION
-                - ENTRYPOINT []
-                - CMD /usr/local/bin/backup.sh zammad-backup
 
     $$cap_appname-elasticsearch:
         restart: always
@@ -93,6 +95,12 @@ services:
             notExposeAsWebApp: true
 
     $$cap_appname-init:
+        image: zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
+        entrypoint: []
+        command:
+            - /bin/sh
+            - -c
+            - /docker-entrypoint.sh zammad-init && tail -f /dev/null
         restart: on-failure
         depends_on:
             - $$cap_appname-postgresql
@@ -126,20 +134,24 @@ services:
             - $$cap_appname-data:/opt/zammad
         caproverExtra:
             notExposeAsWebApp: true
-            dockerfileLines:
-                - FROM zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
-                - ENTRYPOINT []
-                - CMD /docker-entrypoint.sh zammad-init && tail -f /dev/null
 
     $$cap_appname-memcached:
+        image: memcached:1.6.10-alpine
+        command:
+            - /bin/sh
+            - -c
+            - memcached -m 256M
         restart: always
         caproverExtra:
             notExposeAsWebApp: true
-            dockerfileLines:
-                - FROM memcached:1.6.10-alpine
-                - CMD memcached -m 256M
 
     $$cap_appname-nginx:
+        image: zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
+        entrypoint: []
+        command:
+            - /bin/sh
+            - -c
+            - /docker-entrypoint.sh zammad-nginx
         ports:
             - '8080:8080'
         depends_on:
@@ -155,10 +167,6 @@ services:
         caproverExtra:
             notExposeAsWebApp: false
             containerHttpPort: 8080
-            dockerfileLines:
-                - FROM zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
-                - ENTRYPOINT []
-                - CMD /docker-entrypoint.sh zammad-nginx
 
     $$cap_appname-postgresql:
         environment:
@@ -173,6 +181,12 @@ services:
             notExposeAsWebApp: true
 
     $$cap_appname-railsserver:
+        image: zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
+        entrypoint: []
+        command:
+            - /bin/sh
+            - -c
+            - /docker-entrypoint.sh zammad-railsserver
         depends_on:
             - $$cap_appname-memcached
             - $$cap_appname-postgresql
@@ -183,12 +197,14 @@ services:
             - $$cap_appname-data:/opt/zammad
         caproverExtra:
             notExposeAsWebApp: true
-            dockerfileLines:
-                - FROM zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
-                - ENTRYPOINT []
-                - CMD /docker-entrypoint.sh zammad-railsserver
 
     $$cap_appname-scheduler:
+        image: zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
+        entrypoint: []
+        command:
+            - /bin/sh
+            - -c
+            - /docker-entrypoint.sh zammad-scheduler
         depends_on:
             - $$cap_appname-memcached
             - $$cap_appname-railsserver
@@ -197,12 +213,14 @@ services:
             - $$cap_appname-data:/opt/zammad
         caproverExtra:
             notExposeAsWebApp: true
-            dockerfileLines:
-                - FROM zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
-                - ENTRYPOINT []
-                - CMD /docker-entrypoint.sh zammad-scheduler
 
     $$cap_appname-websocket:
+        image: zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
+        entrypoint: []
+        command:
+            - /bin/sh
+            - -c
+            - /docker-entrypoint.sh zammad-websocket
         depends_on:
             - $$cap_appname-memcached
             - $$cap_appname-railsserver
@@ -213,10 +231,6 @@ services:
             - $$cap_appname-data:/opt/zammad
         caproverExtra:
             notExposeAsWebApp: false
-            dockerfileLines:
-                - FROM zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
-                - ENTRYPOINT []
-                - CMD /docker-entrypoint.sh zammad-websocket
 
 volumes:
     $$cap_appname-elasticsearch-data:
@@ -227,3 +241,39 @@ volumes:
         driver: local
     $$cap_appname-data:
         driver: local
+
+caproverLegacyStartup:
+    $$cap_appname-backup:
+        dockerfileLines:
+            - FROM zammad/zammad-docker-compose:zammad-postgresql-$$cap_zammad_VERSION
+            - ENTRYPOINT []
+            - CMD /usr/local/bin/backup.sh zammad-backup
+    $$cap_appname-init:
+        dockerfileLines:
+            - FROM zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
+            - ENTRYPOINT []
+            - CMD /docker-entrypoint.sh zammad-init && tail -f /dev/null
+    $$cap_appname-memcached:
+        dockerfileLines:
+            - FROM memcached:1.6.10-alpine
+            - CMD memcached -m 256M
+    $$cap_appname-nginx:
+        dockerfileLines:
+            - FROM zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
+            - ENTRYPOINT []
+            - CMD /docker-entrypoint.sh zammad-nginx
+    $$cap_appname-railsserver:
+        dockerfileLines:
+            - FROM zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
+            - ENTRYPOINT []
+            - CMD /docker-entrypoint.sh zammad-railsserver
+    $$cap_appname-scheduler:
+        dockerfileLines:
+            - FROM zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
+            - ENTRYPOINT []
+            - CMD /docker-entrypoint.sh zammad-scheduler
+    $$cap_appname-websocket:
+        dockerfileLines:
+            - FROM zammad/zammad-docker-compose:zammad-$$cap_zammad_VERSION
+            - ENTRYPOINT []
+            - CMD /docker-entrypoint.sh zammad-websocket

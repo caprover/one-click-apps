@@ -2,20 +2,26 @@ captainVersion: 5
 
 services:
     $$cap_appname-redis:
+        image: redis:7.0.4-alpine
+        command:
+            - --maxmemory
+            - 512mb
+            - --maxmemory-policy
+            - allkeys-lru
+            - --maxmemory-samples
+            - '5'
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM redis:7.0.4-alpine
-                - CMD ["--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru", "--maxmemory-samples", "5"]
         volumes:
             - $$cap_appname-redis:/data
 
     $$cap_appname-mariadb:
+        image: mariadb:10.7
+        command:
+            - --innodb-flush-method
+            - fsync
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM mariadb:10.7
-                - CMD ["--innodb-flush-method", "fsync"]
         volumes:
             - $$cap_appname-mariadb:/var/lib/mysql
         environment:
@@ -146,11 +152,11 @@ services:
             _APP_ASSISTANT_OPENAI_API_KEY: $$cap_APP_ASSISTANT_OPENAI_API_KEY
 
     $$cap_appname-realtime:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - realtime
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["realtime"]
         depends_on:
             - $$cap_appname-redis
             - $$cap_appname-mariadb
@@ -213,11 +219,11 @@ services:
             OPR_EXECUTOR_STORAGE_WASABI_BUCKET: $$cap_APP_STORAGE_WASABI_BUCKET
 
     $$cap_appname-worker-databases:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - worker-databases
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["worker-databases"]
         depends_on:
             - $$cap_appname-redis
             - $$cap_appname-mariadb
@@ -238,11 +244,11 @@ services:
             _APP_LOGGING_CONFIG: $$cap_APP_LOGGING_CONFIG
 
     $$cap_appname-worker-builds:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - worker-builds
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["worker-builds"]
         depends_on:
             - $$cap_appname-redis
             - $$cap_appname-mariadb
@@ -298,11 +304,11 @@ services:
             _APP_STORAGE_WASABI_BUCKET: $$cap_APP_STORAGE_WASABI_BUCKET
 
     $$cap_appname-worker-audits:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - worker-audits
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["worker-audits"]
         depends_on:
             - $$cap_appname-redis
             - $$cap_appname-mariadb
@@ -322,11 +328,11 @@ services:
             _APP_LOGGING_CONFIG: $$cap_APP_LOGGING_CONFIG
 
     $$cap_appname-worker-webhooks:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - worker-webhooks
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["worker-webhooks"]
         depends_on:
             - $$cap_appname-redis
             - $$cap_appname-mariadb
@@ -343,11 +349,11 @@ services:
             _APP_LOGGING_CONFIG: $$cap_APP_LOGGING_CONFIG
 
     $$cap_appname-worker-deletes:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - worker-deletes
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["worker-deletes"]
         depends_on:
             - $$cap_appname-redis
             - $$cap_appname-mariadb
@@ -397,11 +403,11 @@ services:
             _APP_EXECUTOR_HOST: http://srv-captain--$$cap_appname-executor/v1
 
     $$cap_appname-worker-functions:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - worker-functions
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["worker-functions"]
         depends_on:
             - $$cap_appname-redis
             - $$cap_appname-mariadb
@@ -432,11 +438,11 @@ services:
             _APP_LOGGING_PROVIDER: $$cap_APP_LOGGING_PROVIDER
 
     $$cap_appname-worker-mails:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - worker-mails
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["worker-mails"]
         depends_on:
             - $$cap_appname-redis
         environment:
@@ -458,11 +464,11 @@ services:
             _APP_LOGGING_CONFIG: $$cap_APP_LOGGING_CONFIG
 
     $$cap_appname-worker-messaging:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - worker-messaging
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["worker-messaging"]
         depends_on:
             - $$cap_appname-redis
         environment:
@@ -478,11 +484,11 @@ services:
             _APP_LOGGING_CONFIG: $$cap_APP_LOGGING_CONFIG
 
     $$cap_appname-worker-certificates:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - worker-certificates
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["worker-certificates"]
         depends_on:
             - $$cap_appname-redis
             - $$cap_appname-mariadb
@@ -510,11 +516,11 @@ services:
             _APP_LOGGING_CONFIG: $$cap_APP_LOGGING_CONFIG
 
     $$cap_appname-worker-migrations:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - worker-migrations
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["worker-migrations"]
         depends_on:
             - $$cap_appname-mariadb
         environment:
@@ -546,11 +552,11 @@ services:
             _APP_ASSISTANT_OPENAI_API_KEY: $$cap_APP_ASSISTANT_OPENAI_API_KEY
 
     $$cap_appname-maintenance:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - maintenance
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["maintenance"]
         depends_on:
             - $$cap_appname-redis
         environment:
@@ -578,11 +584,11 @@ services:
             _APP_MAINTENANCE_RETENTION_SCHEDULES: $$cap_APP_MAINTENANCE_RETENTION_SCHEDULES
 
     $$cap_appname-usage:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - usage
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["usage"]
         depends_on:
             - $$cap_appname-influxdb
             - $$cap_appname-mariadb
@@ -607,11 +613,11 @@ services:
             _APP_LOGGING_CONFIG: $$cap_APP_LOGGING_CONFIG
 
     $$cap_appname-schedule:
+        image: appwrite/appwrite:$$cap_APP_VERSION
+        entrypoint:
+            - schedule
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM appwrite/appwrite:$$cap_APP_VERSION
-                - ENTRYPOINT ["schedule"]
         depends_on:
             - $$cap_appname-redis
         environment:
@@ -1049,3 +1055,69 @@ caproverOneClickApp:
           id: $$cap_APP_USAGE_AGGREGATION_INTERVAL
           description: Interval value containing the number of seconds that the Appwrite usage process should wait before aggregating stats and syncing it to Database from TimeSeries data. The default value is 30 seconds. Reintroduced in 1.1.0.
           defaultValue: 30
+
+caproverLegacyStartup:
+    $$cap_appname-redis:
+        dockerfileLines:
+            - FROM redis:7.0.4-alpine
+            - CMD ["--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru", "--maxmemory-samples", "5"]
+    $$cap_appname-mariadb:
+        dockerfileLines:
+            - FROM mariadb:10.7
+            - CMD ["--innodb-flush-method", "fsync"]
+    $$cap_appname-realtime:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["realtime"]
+    $$cap_appname-worker-databases:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["worker-databases"]
+    $$cap_appname-worker-builds:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["worker-builds"]
+    $$cap_appname-worker-audits:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["worker-audits"]
+    $$cap_appname-worker-webhooks:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["worker-webhooks"]
+    $$cap_appname-worker-deletes:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["worker-deletes"]
+    $$cap_appname-worker-functions:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["worker-functions"]
+    $$cap_appname-worker-mails:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["worker-mails"]
+    $$cap_appname-worker-messaging:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["worker-messaging"]
+    $$cap_appname-worker-certificates:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["worker-certificates"]
+    $$cap_appname-worker-migrations:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["worker-migrations"]
+    $$cap_appname-maintenance:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["maintenance"]
+    $$cap_appname-usage:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["usage"]
+    $$cap_appname-schedule:
+        dockerfileLines:
+            - FROM appwrite/appwrite:$$cap_APP_VERSION
+            - ENTRYPOINT ["schedule"]

@@ -1,12 +1,15 @@
 captainVersion: 5
 services:
     $$cap_appname:
+        image: cloudflare/cloudflared:$$cap_cloudflared_version
+        entrypoint:
+            - cloudflared
+        command:
+            - tunnel
+            - --no-autoupdate
+            - run
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM cloudflare/cloudflared:$$cap_cloudflared_version
-                - ENTRYPOINT ["cloudflared"]
-                - CMD ["tunnel", "--no-autoupdate", "run"]
         restart: always
         environment:
             TUNNEL_TOKEN: $$cap_cloudflared_token
@@ -29,3 +32,10 @@ caproverOneClickApp:
     isOfficial: true
     description: 'Secure your web servers with a Cloudflare Tunnel. This creates an encrypted connection without exposing your server directly.'
     documentation: 'For more information on Cloudflared and how to use it, visit: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps'
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM cloudflare/cloudflared:$$cap_cloudflared_version
+            - ENTRYPOINT ["cloudflared"]
+            - CMD ["tunnel", "--no-autoupdate", "run"]

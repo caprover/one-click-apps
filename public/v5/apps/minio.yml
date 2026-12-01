@@ -1,6 +1,12 @@
 captainVersion: 5
 services:
     $$cap_appname:
+        image: minio/minio:$$cap_minio_version
+        command:
+            - server
+            - /data
+            - --console-address
+            - :9001
         volumes:
             - $$cap_appname-db-data:/data
             - $$cap_appname-config-data:/root/.minio
@@ -13,9 +19,6 @@ services:
             MINIO_SERVER_URL: https://$$cap_appname-api.$$cap_root_domain # MinIO S3 API
         caproverExtra:
             containerHttpPort: '9001'
-            dockerfileLines:
-                - FROM minio/minio:$$cap_minio_version
-                - CMD ["server", "/data", "--console-address", ":9001"]
     $$cap_appname-api:
         image: caprover/nginx-reverse-proxy:1-d6caaf2
         restart: always
@@ -75,3 +78,9 @@ caproverOneClickApp:
     isOfficial: true
     description: MinIO is a cloud storage server compatible with Amazon S3
     documentation: Taken from https://docs.min.io/docs/minio-docker-quickstart-guide.html
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM minio/minio:$$cap_minio_version
+            - CMD ["server", "/data", "--console-address", ":9001"]

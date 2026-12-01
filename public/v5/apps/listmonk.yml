@@ -13,6 +13,11 @@ services:
         caproverExtra:
             notExposeAsWebApp: 'true'
     $$cap_appname:
+        image: listmonk/listmonk:$$cap_listmonk_version
+        command:
+            - /bin/sh
+            - -c
+            - yes | ./listmonk --install --idempotent && ./listmonk $$cap_listmonk_flags
         environment:
             TZ: Etc/UTC
             LISTMONK_db__host: srv-captain--$$cap_appname-db
@@ -25,9 +30,6 @@ services:
             LISTMONK_app__address: 0.0.0.0:9000
         caproverExtra:
             containerHttpPort: 9000
-            dockerfileLines:
-                - FROM listmonk/listmonk:$$cap_listmonk_version
-                - CMD yes | ./listmonk --install --idempotent && ./listmonk $$cap_listmonk_flags
         volumes:
             - $$cap_appname-data:/listmonk
         depends_on:
@@ -82,3 +84,9 @@ caproverOneClickApp:
     isOfficial: false ## Only if all images used here are official or from a trusted source.
     description: High performance, self-hosted newsletter and mailing list manager with a modern dashboard
     documentation: This docker-compose is taken https://github.com/knadh/listmonk
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM listmonk/listmonk:$$cap_listmonk_version
+            - CMD yes | ./listmonk --install --idempotent && ./listmonk $$cap_listmonk_flags

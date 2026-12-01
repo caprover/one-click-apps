@@ -2,6 +2,12 @@ captainVersion: 5
 services:
     # Mastodon
     $$cap_appname:
+        image: tootsuite/mastodon:$$cap_mastodon_version
+        command:
+            - /bin/sh
+            - -c
+            - rm -f /mastodon/tmp/pids/server.pid; bundle exec rails db:setup; bundle exec
+              rails s -b 0.0.0.0 -p 3000
         environment:
             LOCAL_DOMAIN: $$cap_appname.$$cap_root_domain
             ALTERNATE_DOMAINS: $$cap_alt_domain
@@ -31,11 +37,13 @@ services:
             - $$cap_appname-system:/mastodon/public/system
         caproverExtra:
             containerHttpPort: '3000'
-            dockerfileLines:
-                - FROM tootsuite/mastodon:$$cap_mastodon_version
-                - CMD rm -f /mastodon/tmp/pids/server.pid; bundle exec rails db:setup; bundle exec rails s -b 0.0.0.0 -p 3000
     # Streaming
     $$cap_appname-streaming:
+        image: tootsuite/mastodon:$$cap_mastodon_version
+        command:
+            - /bin/sh
+            - -c
+            - node ./streaming
         environment:
             LOCAL_DOMAIN: $$cap_appname.$$cap_root_domain
             ALTERNATE_DOMAINS: $$cap_alt_domain
@@ -65,11 +73,13 @@ services:
             - $$cap_appname-system:/mastodon/public/system
         caproverExtra:
             containerHttpPort: '4000'
-            dockerfileLines:
-                - FROM tootsuite/mastodon:$$cap_mastodon_version
-                - CMD node ./streaming
     # Sidekiq
     $$cap_appname-sidekiq:
+        image: tootsuite/mastodon:$$cap_mastodon_version
+        command:
+            - /bin/sh
+            - -c
+            - bundle exec sidekiq
         environment:
             LOCAL_DOMAIN: $$cap_appname.$$cap_root_domain
             ALTERNATE_DOMAINS: $$cap_alt_domain
@@ -98,9 +108,6 @@ services:
         volumes:
             - $$cap_appname-system:/mastodon/public/system
         caproverExtra:
-            dockerfileLines:
-                - FROM tootsuite/mastodon:$$cap_mastodon_version
-                - CMD bundle exec sidekiq
             notExposeAsWebApp: 'true'
     # PostgreSQL
     $$cap_appname-postgres:
@@ -115,14 +122,16 @@ services:
             notExposeAsWebApp: 'true'
     # Redis
     $$cap_appname-redis:
+        image: redis:alpine
+        command:
+            - /bin/sh
+            - -c
+            - exec redis-server --requirepass "$$cap_redis_password"
         volumes:
             - $$cap_appname-redis-data:/data
         environment:
             REDIS_PASSWORD: $$cap_redis_password
         caproverExtra:
-            dockerfileLines:
-                - FROM redis:alpine
-                - CMD exec redis-server --requirepass "$$cap_redis_password"
             notExposeAsWebApp: 'true'
 caproverOneClickApp:
     variables:
@@ -231,3 +240,21 @@ caproverOneClickApp:
     isOfficial: true
     description: Social networking, back in your hands.
     documentation: 'Read more at: https://docs.joinmastodon.org/'
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM tootsuite/mastodon:$$cap_mastodon_version
+            - CMD rm -f /mastodon/tmp/pids/server.pid; bundle exec rails db:setup; bundle exec rails s -b 0.0.0.0 -p 3000
+    $$cap_appname-streaming:
+        dockerfileLines:
+            - FROM tootsuite/mastodon:$$cap_mastodon_version
+            - CMD node ./streaming
+    $$cap_appname-sidekiq:
+        dockerfileLines:
+            - FROM tootsuite/mastodon:$$cap_mastodon_version
+            - CMD bundle exec sidekiq
+    $$cap_appname-redis:
+        dockerfileLines:
+            - FROM redis:alpine
+            - CMD exec redis-server --requirepass "$$cap_redis_password"

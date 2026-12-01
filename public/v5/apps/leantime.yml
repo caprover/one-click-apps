@@ -1,6 +1,10 @@
 captainVersion: 5
 services:
     $$cap_appname-mysql:
+        image: mysql:8.0.32
+        command:
+            - --character-set-server=utf8
+            - --collation-server=utf8_unicode_ci
         volumes:
             - $$cap_appname-mysql-data:/var/lib/mysql
         environment:
@@ -8,10 +12,6 @@ services:
             MYSQL_ROOT_PASSWORD: $$cap_mysql_passwd
             MYSQL_USER: leantimeuser
             MYSQL_PASSWORD: $$cap_mysql_passwd
-        caproverExtra:
-            dockerfileLines:
-                - FROM mysql:8.0.32
-                - CMD ["--character-set-server=utf8", "--collation-server=utf8_unicode_ci"]
     $$cap_appname:
         image: leantime/leantime:$$cap_leantime_ver
         container_name: leantime
@@ -59,3 +59,9 @@ caproverOneClickApp:
     isOfficial: true
     description: Leantime is an open source project management system for small teams and startups written in PHP, Javascript using MySQL.
     documentation: More information on initial configuration can be found at https://docs.leantime.io/#/. This template was developed using variables from https://github.com/Leantime/docker-leantime/blob/master/docker-compose.yml
+
+caproverLegacyStartup:
+    $$cap_appname-mysql:
+        dockerfileLines:
+            - FROM mysql:8.0.32
+            - CMD ["--character-set-server=utf8", "--collation-server=utf8_unicode_ci"]

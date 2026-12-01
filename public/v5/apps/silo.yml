@@ -1,6 +1,12 @@
 captainVersion: 5
 services:
     $$cap_appname:
+        image: pgsty/silo:$$cap_silo_version
+        command:
+            - server
+            - /data
+            - --console-address
+            - :9001
         volumes:
             - $$cap_appname-db-data:/data
             - $$cap_appname-config-data:/root/.silo
@@ -13,9 +19,6 @@ services:
             MINIO_SERVER_URL: https://$$cap_appname-api.$$cap_root_domain # SILO S3 API
         caproverExtra:
             containerHttpPort: '9001'
-            dockerfileLines:
-                - FROM pgsty/silo:$$cap_silo_version
-                - CMD ["server", "/data", "--console-address", ":9001"]
     $$cap_appname-api:
         image: caprover/nginx-reverse-proxy:1-d6caaf2
         restart: always
@@ -76,3 +79,9 @@ caproverOneClickApp:
     isOfficial: true
     description: S3-compatible object storage — a MinIO fork maintained by PGSTY
     documentation: Taken from https://silo.pigsty.io/docs/
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM pgsty/silo:$$cap_silo_version
+            - CMD ["server", "/data", "--console-address", ":9001"]

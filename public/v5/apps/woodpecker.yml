@@ -77,11 +77,11 @@ services:
             WOODPECKER_CODING_GIT_PASSWORD: $$cap_WOODPECKER_CODING_GIT_PASSWORD
             WOODPECKER_CODING_SKIP_VERIFY: $$cap_WOODPECKER_CODING_SKIP_VERIFY
     $$cap_appname-agent:
+        image: woodpeckerci/woodpecker-agent:$$cap_woodpecker_version
+        command:
+            - agent
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM woodpeckerci/woodpecker-agent:$$cap_woodpecker_version
-                - CMD ["agent"]
         depends_on:
             - $$cap_appname
         volumes:
@@ -457,3 +457,9 @@ caproverOneClickApp:
           description: Configures the backend engine to run pipelines on. Possible values are auto-detect or docker.
           defaultValue: docker
           validRegex: /^(auto-detect|docker)$/
+
+caproverLegacyStartup:
+    $$cap_appname-agent:
+        dockerfileLines:
+            - FROM woodpeckerci/woodpecker-agent:$$cap_woodpecker_version
+            - CMD ["agent"]

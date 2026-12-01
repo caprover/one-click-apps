@@ -27,14 +27,16 @@ services:
         depends_on:
             - $$cap_appname-db
     $$cap_appname-mqtt:
+        image: eclipse-mosquitto:2
+        command:
+            - mosquitto
+            - -c
+            - /mosquitto-no-auth.conf
         volumes:
             - $$cap_appname-mosquitto-conf:/mosquitto/config
             - $$cap_appname-mosquitto-data:/mosquitto/data
         restart: always
         caproverExtra:
-            dockerfileLines:
-                - FROM eclipse-mosquitto:2
-                - CMD ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
             notExposeAsWebApp: 'true'
     $$cap_appname:
         caproverExtra:
@@ -104,3 +106,9 @@ caproverOneClickApp:
           description: Password of the PostgreSQL database user.
           defaultValue: $$cap_gen_random_hex(16)
           validRegex: /.{1,}/
+
+caproverLegacyStartup:
+    $$cap_appname-mqtt:
+        dockerfileLines:
+            - FROM eclipse-mosquitto:2
+            - CMD ["mosquitto", "-c", "/mosquitto-no-auth.conf"]

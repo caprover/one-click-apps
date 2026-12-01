@@ -54,6 +54,9 @@ services:
         caproverExtra:
             containerHttpPort: '3000'
     $$cap_appname-sidekiq:
+        image: docker.io/bitnamilegacy/discourse:$$cap_discourse_version
+        command:
+            - /opt/bitnami/scripts/discourse-sidekiq/run.sh
         documentation: Taken from https://hub.docker.com/r/bitnamilegacy/discourse
         depends_on:
             - $$cap_appname
@@ -73,9 +76,6 @@ services:
             SMTP_USER: $$cap_smtp_user
             SMTP_PASSWORD: $$cap_smtp_pass
         caproverExtra:
-            dockerfileLines:
-                - FROM docker.io/bitnamilegacy/discourse:$$cap_discourse_version
-                - CMD ["/opt/bitnami/scripts/discourse-sidekiq/run.sh"]
             notExposeAsWebApp: 'true'
 caproverOneClickApp:
     variables:
@@ -151,3 +151,9 @@ caproverOneClickApp:
     isOfficial: true
     description: Discourse is the 100% open source discussion platform built for the next decade of the Internet. Use it as a mailing list, discussion forum, long-form chat room, and more!
     documentation: Taken from https://hub.docker.com/r/bitnamilegacy/discourse
+
+caproverLegacyStartup:
+    $$cap_appname-sidekiq:
+        dockerfileLines:
+            - FROM docker.io/bitnamilegacy/discourse:$$cap_discourse_version
+            - CMD ["/opt/bitnami/scripts/discourse-sidekiq/run.sh"]

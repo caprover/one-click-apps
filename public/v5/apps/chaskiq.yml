@@ -12,17 +12,25 @@ services:
         caproverExtra:
             notExposeAsWebApp: 'true'
     $$cap_appname-redis:
+        image: redis:alpine
+        command:
+            - /bin/sh
+            - -c
+            - exec redis-server --requirepass "$$cap_chaskiq_redis_password"
         volumes:
             - $$cap_appname-redis-data:/data
         restart: always
         environment:
             REDIS_PASSWORD: $$cap_chaskiq_redis_password
         caproverExtra:
-            dockerfileLines:
-                - FROM redis:alpine
-                - CMD exec redis-server --requirepass "$$cap_chaskiq_redis_password"
             notExposeAsWebApp: 'true'
     $$cap_appname-web:
+        image: chaskiq/chaskiq:$$cap_chaskiq_version
+        command:
+            - /bin/sh
+            - -c
+            - bundle exec rails db:setup; bundle exec rails admin_generator; bundle exec
+              rails s -b 0.0.0.0 -p 3000
         restart: always
         environment:
             HOST: https://$$cap_appname-web.$$cap_root_domain
@@ -47,11 +55,12 @@ services:
 
         caproverExtra:
             containerHttpPort: '3000'
-            dockerfileLines:
-                - FROM chaskiq/chaskiq:$$cap_chaskiq_version
-                - EXPOSE 3000
-                - CMD bundle exec rails db:setup; bundle exec rails admin_generator; bundle exec rails s -b 0.0.0.0 -p 3000
     $$cap_appname-worker:
+        image: chaskiq/chaskiq:$$cap_chaskiq_version
+        command:
+            - /bin/sh
+            - -c
+            - bundle exec sidekiq -C config/sidekiq.yml
         restart: always
         environment:
             HOST: https://$$cap_appname.$$cap_root_domain
@@ -74,9 +83,6 @@ services:
             DEFAULT_SENDER_EMAIL: $$cap_chaskiq_default_sender_email
 
         caproverExtra:
-            dockerfileLines:
-                - FROM chaskiq/chaskiq:$$cap_chaskiq_version
-                - CMD bundle exec sidekiq -C config/sidekiq.yml
             notExposeAsWebApp: 'true'
 caproverOneClickApp:
     variables:
@@ -156,3 +162,18 @@ caproverOneClickApp:
     isOfficial: true
     description: A full-featured Live Chat, Support & Marketing platform
     documentation: 'Read more at: https://dev.chaskiq.io'
+
+caproverLegacyStartup:
+    $$cap_appname-redis:
+        dockerfileLines:
+            - FROM redis:alpine
+            - CMD exec redis-server --requirepass "$$cap_chaskiq_redis_password"
+    $$cap_appname-web:
+        dockerfileLines:
+            - FROM chaskiq/chaskiq:$$cap_chaskiq_version
+            - EXPOSE 3000
+            - CMD bundle exec rails db:setup; bundle exec rails admin_generator; bundle exec rails s -b 0.0.0.0 -p 3000
+    $$cap_appname-worker:
+        dockerfileLines:
+            - FROM chaskiq/chaskiq:$$cap_chaskiq_version
+            - CMD bundle exec sidekiq -C config/sidekiq.yml

@@ -40,11 +40,13 @@ services:
         volumes:
             - $$cap_appname-cache:/data
     $$cap_appname-worker:
+        image: ghcr.io/saleor/saleor:$$cap_SALEOR_CORE_VERSION
+        command:
+            - /bin/sh
+            - -c
+            - celery -A saleor --app=saleor.celeryconf:app worker --loglevel=info -B
         caproverExtra:
             notExposeAsWebApp: 'true'
-            dockerfileLines:
-                - FROM ghcr.io/saleor/saleor:$$cap_SALEOR_CORE_VERSION
-                - CMD celery -A saleor --app=saleor.celeryconf:app worker --loglevel=info -B
         environment:
             DATABASE_URL: postgresql://$$cap_POSTGRES_USER:$$cap_POSTGRES_PASSWORD@srv-captain--$$cap_appname-db/$$cap_POSTGRES_DB
             CELERY_BROKER_URL: redis://srv-captain--$$cap_appname-cache
@@ -136,3 +138,9 @@ caproverOneClickApp:
           description: Secret key.
           defaultValue: $$cap_gen_random_hex(16)
           validRegex: /.{1,}/
+
+caproverLegacyStartup:
+    $$cap_appname-worker:
+        dockerfileLines:
+            - FROM ghcr.io/saleor/saleor:$$cap_SALEOR_CORE_VERSION
+            - CMD celery -A saleor --app=saleor.celeryconf:app worker --loglevel=info -B

@@ -1,11 +1,14 @@
 captainVersion: 5
 services:
     $$cap_appname:
+        image: ghcr.io/plankanban/planka:$$cap_PLANKA_VERSION
+        command:
+            - bash
+            - -c
+            - for i in `seq 1 30`; do ./start.sh && s=$$? && break || s=$$?; echo "Tried
+              $$i times. Waiting 5 seconds..."; sleep 5; done; (exit $$s)
         caproverExtra:
             containerHttpPort: $$cap_PLANKA_PORT
-            dockerfileLines:
-                - FROM ghcr.io/plankanban/planka:$$cap_PLANKA_VERSION
-                - CMD ["bash", "-c", "for i in `seq 1 30`; do ./start.sh && s=$$? && break || s=$$?; echo \"Tried $$i times. Waiting 5 seconds...\"; sleep 5; done; (exit $$s)"]
         environment:
             BASE_URL: http://$$cap_appname.$$cap_root_domain
             TRUST_PROXY: $$cap_PLANKA_TRUST_PROXY
@@ -92,3 +95,9 @@ caproverOneClickApp:
           description: Method of the PostgreSQL host authentication.
           defaultValue: trust
           validRegex: /.{1,}/
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM ghcr.io/plankanban/planka:$$cap_PLANKA_VERSION
+            - CMD ["bash", "-c", "for i in `seq 1 30`; do ./start.sh && s=$$? && break || s=$$?; echo \"Tried $$i times. Waiting 5 seconds...\"; sleep 5; done; (exit $$s)"]

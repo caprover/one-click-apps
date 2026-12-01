@@ -29,13 +29,17 @@ services:
 
     # Redis
     $$cap_appname-redis:
+        image: redis:$$cap_redis_version
+        command:
+            - /bin/sh
+            - -c
+            - exec redis-server --appendonly 'no' --databases '3' --maxmemory 100mb
+              --maxclients '500' --maxmemory-policy allkeys-lru --save '' --requirepass
+              $$cap_redis_pass
         volumes:
             - $$cap_appname-redis-data:/data
         restart: always
         caproverExtra:
-            dockerfileLines:
-                - FROM redis:$$cap_redis_version
-                - CMD exec redis-server --appendonly 'no' --databases '3' --maxmemory 100mb --maxclients '500' --maxmemory-policy allkeys-lru --save '' --requirepass $$cap_redis_pass
             notExposeAsWebApp: 'true'
 
     #PostgreSQL
@@ -142,3 +146,9 @@ caproverOneClickApp:
     isOfficial: false
     description: Mayan EDMS is an open source web-based Document Management System with many advanced features.
     documentation: https://www.mayan-edms.com/
+
+caproverLegacyStartup:
+    $$cap_appname-redis:
+        dockerfileLines:
+            - FROM redis:$$cap_redis_version
+            - CMD exec redis-server --appendonly 'no' --databases '3' --maxmemory 100mb --maxclients '500' --maxmemory-policy allkeys-lru --save '' --requirepass $$cap_redis_pass

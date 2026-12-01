@@ -3,6 +3,13 @@ captainVersion: 5
 services:
     # YAGPDB
     $$cap_appname:
+        image: teyker/yagpdb:$$cap_yagpdb_version
+        command:
+            - /app/yagpdb
+            - -all
+            - -pa
+            - -exthttps=true
+            - -https=false
         depends_on:
             - $$cap_appname-redis
             - $$cap_appname-postgres
@@ -19,10 +26,6 @@ services:
             YAGPDB_REDIS: srv-captain--$$cap_appname-redis:6379
         volumes:
             - $$cap_appname-soundboard:/app/soundboard
-        caproverExtra:
-            dockerfileLines:
-                - FROM teyker/yagpdb:$$cap_yagpdb_version
-                - CMD ["/app/yagpdb", "-all", "-pa", "-exthttps=true", "-https=false"]
     # Redis
     $$cap_appname-redis:
         image: redis:6.2.5-alpine
@@ -87,3 +90,9 @@ caproverOneClickApp:
     isOfficial: false
     description: Yet another general purpose discord bot
     documentation: Taken from https://yagpdb.xyz/
+
+caproverLegacyStartup:
+    $$cap_appname:
+        dockerfileLines:
+            - FROM teyker/yagpdb:$$cap_yagpdb_version
+            - CMD ["/app/yagpdb", "-all", "-pa", "-exthttps=true", "-https=false"]
