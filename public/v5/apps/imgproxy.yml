@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 caproverOneClickApp:
     displayName: 'imgproxy'
     description: 'Fast and secure standalone server for resizing and converting remote images'

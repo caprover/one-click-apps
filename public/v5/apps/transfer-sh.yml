@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     $$cap_appname:
         image: dutchcoders/transfer.sh:$$cap_transfersh_version

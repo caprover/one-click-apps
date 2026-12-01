@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     $$cap_appname:
         image: tvanro/prerender-alpine:6.4.0

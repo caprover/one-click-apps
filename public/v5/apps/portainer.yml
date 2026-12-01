@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     $$cap_appname:
         image: portainer/portainer-$$cap_portainer_edition:$$cap_portainer_version

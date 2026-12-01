@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     '$$cap_appname':
         image: ghcr.io/ibm/mcp-context-forge:0.2.0

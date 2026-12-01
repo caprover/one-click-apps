@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     $$cap_appname:
         image: lscr.io/linuxserver/readarr:$$cap_readarr_version

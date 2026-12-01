@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     $$cap_appname:
         image: lscr.io/linuxserver/openssh-server:version-9.7_p1-r4

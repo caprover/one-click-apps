@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     $$cap_appname:
         image: dpage/pgadmin4:$$cap_pgadmin4_version

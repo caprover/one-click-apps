@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     $$cap_appname:
         documentation: https://docs.browserless.io/docs/docker-quickstart.html

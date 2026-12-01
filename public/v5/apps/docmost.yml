@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 services:
     # Docmost
     $$cap_appname:

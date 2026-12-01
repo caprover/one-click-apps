@@ -1,4 +1,4 @@
-captainVersion: 4
+captainVersion: 5
 caproverOneClickApp:
     displayName: Davos
     description: 'Davos is an FTP automation tool that periodically scans given host locations for new files.'

@@ -5,8 +5,7 @@ const fs = require('fs-extra')
 function validateApp(version, filename) {
     const appsDir = path.join(__dirname, '..', 'public', version, 'apps')
     const logosDir = path.join(__dirname, '..', 'public', version, 'logos')
-    // v5 initially contains copies of the v4 templates.
-    const captainVersions = version === 'v4' ? ['4'] : ['4', '5']
+    const expectedCaptainVersion = version.slice(1)
 
     if (!filename.endsWith('.yml')) {
         throw new Error(
@@ -20,9 +19,9 @@ function validateApp(version, filename) {
         fs.readFileSync(path.join(appsDir, filename), 'utf-8')
     )
 
-    if (!captainVersions.includes(String(template.captainVersion))) {
+    if (String(template.captainVersion) !== expectedCaptainVersion) {
         throw new Error(
-            `Expected captainVersion ${captainVersions.join(' or ')} for ${app}`
+            `Expected captainVersion ${expectedCaptainVersion} for ${app}`
         )
     }
 
