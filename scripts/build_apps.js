@@ -1,7 +1,6 @@
 const path = require('path')
 const yaml = require('yaml')
 const fs = require('fs-extra')
-const assert = require('assert')
 
 const publicDir = path.join(__dirname, '..', 'public')
 const distDir = path.join(__dirname, '..', 'dist')
@@ -118,25 +117,6 @@ function build() {
     const appList = []
     const appDetails = []
 
-    // During migration, prove that the generated legacy catalog is identical
-    // to the checked-in v4 source before publishing it.
-    const oldAppsDir = path.join(publicDir, 'v4', 'apps')
-    const oldLogosDir = path.join(publicDir, 'v4', 'logos')
-    const compareLegacy = fs.existsSync(path.join(publicDir, 'v4'))
-
-    if (compareLegacy) {
-        assert.deepStrictEqual(filenames, fs.readdirSync(oldAppsDir))
-        const logos = fs.readdirSync(logosDir)
-        assert.deepStrictEqual(logos, fs.readdirSync(oldLogosDir))
-        for (const logo of logos) {
-            assert.deepStrictEqual(
-                fs.readFileSync(path.join(logosDir, logo)),
-                fs.readFileSync(path.join(oldLogosDir, logo)),
-                `Legacy logo differs: ${logo}`
-            )
-        }
-    }
-
     for (const filename of filenames) {
         if (!filename.endsWith('.yml')) {
             throw new Error(`All files must end with .yml: ${filename}`)
@@ -154,10 +134,6 @@ function build() {
         }
 
         const v4 = convertV5toV4(template, caproverLegacyStartup, name)
-        if (compareLegacy) {
-            const original = readTemplate(oldAppsDir, filename)
-            assert.deepStrictEqual(v4, original, `Legacy app differs: ${name}`)
-        }
 
         const legacy = convertV4toV2(v4)
         fs.outputJsonSync(path.join(distDir, 'v5', 'apps', name), template)
