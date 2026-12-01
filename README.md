@@ -1,6 +1,6 @@
 ## Repo for CapRover One Click Apps
 
-### How to create a one-click app (as of v1.8.0):
+### How to create a one-click app:
 First, have a look at [this simple example](https://github.com/caprover/one-click-apps/blob/master/public/v5/apps/privatebin.yml). Now, read on for more details:
 
 
@@ -71,11 +71,11 @@ For every service with a `command` or `entrypoint`, explicitly describe its lega
 For example:
 ```yaml
 services:
-    $cap_appname:
+    $$cap_appname:
         image: example/app
         command: ['worker']
 caproverLegacyStartup:
-    $cap_appname:
+    $$cap_appname:
         command: ['example-app', 'worker']
 ```
 
@@ -89,11 +89,18 @@ The build removes this map from every published template. It also rejects missin
 
 
 ## Test your One Click Apps
-After creating your One-Click app yaml file, you need to test it before creating a Pull Request. Here is how you test it:
+After creating your One-Click app YAML file, build the catalog locally with `npm ci` and `npm run build` before testing it. Use the generated template for the version supported by your CapRover dashboard:
+
+- For CapRover versions supporting One-Click v5 (introduced in the next release after 1.16.1 and available on `edge`), use `dist/v5/apps/<app-name>`.
+- For CapRover 1.16.1 and older versions supporting One-Click v4, use `dist/v4/apps/<app-name>`.
+
+These files contain JSON and have no file extension. The build removes `caproverLegacyStartup` and generates the appropriate startup fields for each version. Simply changing `captainVersion` in the source YAML does not convert its startup semantics.
+
+Test both versions when modifying startup behavior. To test a generated template:
 - Login to your CapRover dashboard
 - Go to **apps** and click on **One-Click Apps/Databases**
 - Select **>> TEMPLATE <<** at the bottom of the dropdown list
-- Copy and paste your YAML into the text area, and click **NEXT**.
+- Copy and paste the contents of the generated JSON file into the text area, and click **NEXT**.
 - Enter values and make sure it's working as expected.
 
 ---------
