@@ -1,0 +1,59 @@
+captainVersion: 5
+services:
+  '$$cap_appname':
+    image: ghcr.io/sewadahapp/serangkai:$$cap_version
+    environment:
+      ADMIN_USERNAME: '$$cap_admin_username'
+      ADMIN_PASSWORD: '$$cap_admin_password'
+      JWT_SECRET: '$$cap_jwt_secret'
+      SHARE_SECRET: '$$cap_share_secret'
+      PUBLIC_BASE_URL: 'https://$$cap_appname.$$cap_root_domain'
+      STORAGE_PATH: /data/storage
+      DATABASE_PATH: /data/serangkai.db
+    volumes:
+      - '$$cap_appname-data:/data'
+    caproverExtra:
+      containerHttpPort: '3000'
+caproverOneClickApp:
+  variables:
+    - id: '$$cap_version'
+      label: Serangkai Version
+      defaultValue: '0.9.0'
+      description: Docker tag from https://github.com/sewadahapp/serangkai/releases
+      validRegex: '/.{1,}/'
+    - id: '$$cap_admin_username'
+      label: Admin Username
+      defaultValue: admin
+      description: The single owner account for this Serangkai instance
+      validRegex: '/.{1,}/'
+    - id: '$$cap_admin_password'
+      label: Admin Password
+      defaultValue: '$$cap_gen_random_hex(24)'
+      description: Password for the owner account; save it somewhere safe
+      validRegex: '/.{1,}/'
+    - id: '$$cap_jwt_secret'
+      label: JWT Secret
+      defaultValue: '$$cap_gen_random_hex(48)'
+      description: Secret for sealed browser sessions; rotating it signs everyone out
+      validRegex: '/.{1,}/'
+    - id: '$$cap_share_secret'
+      label: Share Secret
+      defaultValue: '$$cap_gen_random_hex(48)'
+      description: Secret for unlisted share links; rotating it invalidates existing links
+      validRegex: '/.{1,}/'
+  instructions:
+    start: |-
+      Serangkai is a self-hosted workspace where you and your AI agents publish
+      reports, dashboards, diagrams, charts, and small HTML apps. Agents write over
+      MCP with scoped, revocable tokens; everything is private by default.
+
+      Save the generated ADMIN_PASSWORD and secrets before you finish — all data is
+      stored in a single persistent volume mounted at /data.
+    end: |-
+      Serangkai is deployed. Open https://$$cap_appname.$$cap_root_domain and sign in
+      with the admin username and password from the install form. Connect agents from
+      the Agents page in the sidebar.
+  displayName: Serangkai
+  isOfficial: true
+  description: Self-hosted workspace where people and AI agents publish reports, dashboards, diagrams, charts and HTML apps.
+  documentation: https://github.com/sewadahapp/serangkai#readme
