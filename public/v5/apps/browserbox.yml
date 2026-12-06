@@ -4,7 +4,6 @@ services:
         image: ghcr.io/browserbox/browserbox:$$cap_version
         cap_add:
             - SYS_NICE
-        stop_grace_period: 300s
         environment:
             LICENSE_KEY: $$cap_license_key
             BBX_TEST_AGREEMENT: 'true'
@@ -65,9 +64,13 @@ caproverOneClickApp:
             Next steps:
             1. Open the app, HTTP Settings: enable HTTPS and add the four hostnames you entered as custom
                domains (enable HTTPS on each). Turn on Websocket Support if it is off.
-            2. CapRover does not support shm_size. BrowserBox runs with its own shared-memory avoidance, so
-               this is optional; if you want a 1 GB /dev/shm, add it under App Configs, Service Update Override.
-            3. The login link is written to login.link inside the app home (/home/bbuser).
+            2. Under App Configs, Service Update Override, set TaskTemplate.ContainerSpec.StopGracePeriod
+               to 300000000000 (300 seconds in nanoseconds) so sessions drain cleanly on stop. CapRover also
+               does not support shm_size; BrowserBox uses its own shared-memory avoidance, so adding a 1 GB
+               /dev/shm there is optional.
+            3. Retrieve the generated login link from /home/bbuser/.config/dosaygo/bbpro/login.link inside
+               the running container, for example:
+               docker exec "$(docker ps -q -f name=srv-captain--$$cap_appname | head -n 1)" cat /home/bbuser/.config/dosaygo/bbpro/login.link
     displayName: BrowserBox (BYOL)
     isOfficial: false
     description: Remote browser isolation you host yourself. Commercial software, bring your own BrowserBox license key.
