@@ -1,0 +1,74 @@
+captainVersion: 5
+services:
+    '$$cap_appname':
+        image: ghcr.io/browserbox/browserbox:$$cap_version
+        cap_add:
+            - SYS_NICE
+        stop_grace_period: 300s
+        environment:
+            LICENSE_KEY: $$cap_license_key
+            BBX_TEST_AGREEMENT: 'true'
+            PORT: 8080
+            BBX_SERVICE_HOSTS: '{"main":"$$cap_host_main","audio":"$$cap_host_audio","docs":"$$cap_host_docs","devtools":"$$cap_host_devtools"}'
+            LOGIN_TOKEN: $$cap_gen_random_hex(32)
+        volumes:
+            - '$$cap_appname-home:/home/bbuser'
+        caproverExtra:
+            containerHttpPort: '8080'
+            websocketSupport: 'true'
+
+volumes:
+    captain--$$cap_appname-home: {}
+
+caproverOneClickApp:
+    variables:
+        - id: '$$cap_version'
+          label: BrowserBox image tag
+          defaultValue: '21.0.3'
+          description: Tag of ghcr.io/browserbox/browserbox (pinned to 21.0.3). Check ghcr.io/browserbox/browserbox for newer releases.
+          validRegex: '/.{1,}/'
+        - id: '$$cap_license_key'
+          label: BrowserBox license key
+          description: Your own BrowserBox license key. Get a 7-day evaluation at https://browserbox.io/go/cat-caprover?to=evaluate
+          validRegex: '/.{8,}/'
+        - id: '$$cap_host_main'
+          label: Main hostname
+          defaultValue: 'browser.example.com'
+          description: Public hostname for the browser. Add it as a custom domain of this app after install.
+          validRegex: '/^[a-zA-Z0-9.-]+$/'
+        - id: '$$cap_host_audio'
+          label: Audio hostname
+          defaultValue: 'audio.example.com'
+          description: Second hostname. Also add it as a custom domain of this app.
+          validRegex: '/^[a-zA-Z0-9.-]+$/'
+        - id: '$$cap_host_docs'
+          label: Documents hostname
+          defaultValue: 'docs.example.com'
+          description: Third hostname. Also add it as a custom domain of this app.
+          validRegex: '/^[a-zA-Z0-9.-]+$/'
+        - id: '$$cap_host_devtools'
+          label: DevTools hostname
+          defaultValue: 'devtools.example.com'
+          description: Fourth hostname. Also add it as a custom domain of this app.
+          validRegex: '/^[a-zA-Z0-9.-]+$/'
+    instructions:
+        start: |-
+            BrowserBox is commercial remote browser isolation software. This template runs the official image
+            and needs your own license key (bring your own license). Get a license or 7-day evaluation:
+            https://browserbox.io/go/cat-caprover?to=evaluate
+
+            BrowserBox needs four HTTPS hostnames that all point at this one app. Create four DNS records
+            for your CapRover server first. Needs at least 4 GB RAM.
+        end: |-
+            BrowserBox is installed as srv-captain--$$cap_appname.
+
+            Next steps:
+            1. Open the app, HTTP Settings: enable HTTPS and add the four hostnames you entered as custom
+               domains (enable HTTPS on each). Turn on Websocket Support if it is off.
+            2. CapRover does not support shm_size. BrowserBox runs with its own shared-memory avoidance, so
+               this is optional; if you want a 1 GB /dev/shm, add it under App Configs, Service Update Override.
+            3. The login link is written to login.link inside the app home (/home/bbuser).
+    displayName: BrowserBox (BYOL)
+    isOfficial: false
+    description: Remote browser isolation you host yourself. Commercial software, bring your own BrowserBox license key.
+    documentation: https://browserbox.io/go/cat-caprover?to=evaluate
