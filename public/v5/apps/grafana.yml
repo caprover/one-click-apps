@@ -3,6 +3,8 @@ services:
     $$cap_appname:
         image: grafana/grafana:$$cap_version
         restart: always
+        environment:
+            GF_SECURITY_ADMIN_PASSWORD: '$$cap_admin_password'
         volumes:
             - $$cap_appname-config:/etc/grafana
             - $$cap_appname-data:/var/lib/grafana
@@ -10,12 +12,17 @@ services:
             containerHttpPort: '3000'
 caproverOneClickApp:
     variables:
-        - label: Grafana Docker Hash
-          defaultValue: 7.4.3
+        - label: Grafana Docker Tag
+          defaultValue: '13.3.2'
           description: Find versions on DockerHub https://hub.docker.com/r/grafana/grafana/tags
           id: $$cap_version
+        - id: $$cap_admin_password
+          label: Grafana Admin Password
+          defaultValue: $$cap_gen_random_hex(32)
+          description: Save this password before proceeding. You will use it to sign in for the first time.
+          validRegex: /^.{12,}$/
     instructions:
-        end: Grafana is now starting. You can log in with the default login/password of admin/admin.
+        end: Grafana is now starting. Sign in as admin with the password from the installation form.
         start: 'Read more about Grafana: https://grafana.com/'
     displayName: Grafana
     isOfficial: true
