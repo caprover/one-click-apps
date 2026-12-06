@@ -59,7 +59,7 @@ caproverOneClickApp:
             BrowserBox needs four HTTPS hostnames that all point at this one app. Create four DNS records
             for your CapRover server first. Needs at least 4 GB RAM.
         end: |-
-            BrowserBox is installed as srv-captain--$$cap_appname.
+            BrowserBox is installed as $$cap_appname (or srv-captain--$$cap_appname on older CapRover versions).
 
             Next steps:
             1. Open the app, HTTP Settings: enable HTTPS and add the four hostnames you entered as custom
@@ -68,9 +68,13 @@ caproverOneClickApp:
                to 300000000000 (300 seconds in nanoseconds) so sessions drain cleanly on stop. CapRover also
                does not support shm_size; BrowserBox uses its own shared-memory avoidance, so adding a 1 GB
                /dev/shm there is optional.
-            3. Retrieve the generated login link from /home/bbuser/.config/dosaygo/bbpro/login.link inside
-               the running container, for example:
-               docker exec "$(docker ps -q -f name=srv-captain--$$cap_appname | head -n 1)" cat /home/bbuser/.config/dosaygo/bbpro/login.link
+            3. On the Docker node hosting the BrowserBox container, retrieve the generated login link from
+               /home/bbuser/.config/dosaygo/bbpro/login.link, for example:
+               container_id="$(docker ps -q -f 'label=com.docker.swarm.service.name=$$cap_appname' | head -n 1)"
+               if [ -z "$container_id" ]; then
+                   container_id="$(docker ps -q -f 'label=com.docker.swarm.service.name=srv-captain--$$cap_appname' | head -n 1)"
+               fi
+               docker exec "$container_id" cat /home/bbuser/.config/dosaygo/bbpro/login.link
     displayName: BrowserBox (BYOL)
     isOfficial: false
     description: Remote browser isolation you host yourself. Commercial software, bring your own BrowserBox license key.
