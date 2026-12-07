@@ -6,7 +6,7 @@ services:
             - SYS_NICE
         environment:
             LICENSE_KEY: $$cap_license_key
-            BBX_TEST_AGREEMENT: 'true'
+            BBX_TEST_AGREEMENT: $$cap_accept_agreement
             PORT: 8080
             BBX_SERVICE_HOSTS: '{"main":"$$cap_host_main","audio":"$$cap_host_audio","docs":"$$cap_host_docs","devtools":"$$cap_host_devtools"}'
             LOGIN_TOKEN: $$cap_gen_random_hex(32)
@@ -30,6 +30,10 @@ caproverOneClickApp:
           label: BrowserBox license key
           description: Your own BrowserBox license key. Get a 7-day evaluation at https://browserbox.io/go/cat-caprover?to=evaluate
           validRegex: '/.{8,}/'
+        - id: '$$cap_accept_agreement'
+          label: Accept BrowserBox license agreement (type true)
+          description: Type true to confirm you have read and accept the BrowserBox license terms at https://github.com/BrowserBox/BrowserBox/blob/main/LICENSE.md.
+          validRegex: '/^true$/'
         - id: '$$cap_host_main'
           label: Main hostname
           defaultValue: 'browser.example.com'
