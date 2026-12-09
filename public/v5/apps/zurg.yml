@@ -11,17 +11,22 @@ services:
         volumes:
             - $$cap_appname-config:/config
         # zurg keeps config.yml, the library cache and the logs in /config.
-        # zurg reads its login from config.yml, not the environment, so the
-        # first start writes config.yml; later starts keep it and only swap in
-        # TOKEN if it still holds the placeholder.
+        # It reads its token and login from config.yml, not the environment:
+        # each start writes TOKEN, ZURG_USERNAME and ZURG_PASSWORD into
+        # config.yml (a first start creates it), so values changed later in the
+        # app's environment variables take effect. Other edits are kept.
         entrypoint: ['/bin/sh', '-c']
         command:
             - |
                 cd /config
                 if [ ! -f config.yml ]; then
-                  printf 'zurg: v1\ntoken: %s\nusername: %s\npassword: %s\ndirectories:\n  shows:\n    group: media\n    group_order: 10\n    filters:\n      - has_episodes: true\n  movies:\n    group: media\n    group_order: 20\n    only_show_the_biggest_file: true\n' "${TOKEN:-YOUR_RD_API_TOKEN_HERE}" "$ZURG_USERNAME" "$ZURG_PASSWORD" > config.yml
+                  printf 'zurg: v1\ntoken: %s\ndirectories:\n  shows:\n    group: media\n    group_order: 10\n    filters:\n      - has_episodes: true\n  movies:\n    group: media\n    group_order: 20\n    only_show_the_biggest_file: true\n' "${TOKEN:-YOUR_RD_API_TOKEN_HERE}" > config.yml
                 elif [ -n "$TOKEN" ]; then
-                  sed -i "s|^token: YOUR_RD_API_TOKEN_HERE\$|token: $TOKEN|" config.yml
+                  sed -i "s|^token: .*|token: $TOKEN|" config.yml
+                fi
+                sed -i '/^username: /d; /^password: /d' config.yml
+                if [ -n "$ZURG_USERNAME" ]; then
+                  printf 'username: %s\npassword: %s\n' "$ZURG_USERNAME" "$ZURG_PASSWORD" >> config.yml
                 fi
                 exec /app/zurg
         caproverExtra:
@@ -34,9 +39,13 @@ caproverLegacyStartup:
             - |
                 cd /config
                 if [ ! -f config.yml ]; then
-                  printf 'zurg: v1\ntoken: %s\nusername: %s\npassword: %s\ndirectories:\n  shows:\n    group: media\n    group_order: 10\n    filters:\n      - has_episodes: true\n  movies:\n    group: media\n    group_order: 20\n    only_show_the_biggest_file: true\n' "${TOKEN:-YOUR_RD_API_TOKEN_HERE}" "$ZURG_USERNAME" "$ZURG_PASSWORD" > config.yml
+                  printf 'zurg: v1\ntoken: %s\ndirectories:\n  shows:\n    group: media\n    group_order: 10\n    filters:\n      - has_episodes: true\n  movies:\n    group: media\n    group_order: 20\n    only_show_the_biggest_file: true\n' "${TOKEN:-YOUR_RD_API_TOKEN_HERE}" > config.yml
                 elif [ -n "$TOKEN" ]; then
-                  sed -i "s|^token: YOUR_RD_API_TOKEN_HERE\$|token: $TOKEN|" config.yml
+                  sed -i "s|^token: .*|token: $TOKEN|" config.yml
+                fi
+                sed -i '/^username: /d; /^password: /d' config.yml
+                if [ -n "$ZURG_USERNAME" ]; then
+                  printf 'username: %s\npassword: %s\n' "$ZURG_USERNAME" "$ZURG_PASSWORD" >> config.yml
                 fi
                 exec /app/zurg
 caproverOneClickApp:
