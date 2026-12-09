@@ -21,12 +21,17 @@ services:
                 cd /config
                 if [ ! -f config.yml ]; then
                   printf 'zurg: v1\ntoken: %s\ndirectories:\n  shows:\n    group: media\n    group_order: 10\n    filters:\n      - has_episodes: true\n  movies:\n    group: media\n    group_order: 20\n    only_show_the_biggest_file: true\n' "${TOKEN:-YOUR_RD_API_TOKEN_HERE}" > config.yml
-                elif [ -n "$TOKEN" ]; then
-                  sed -i "s|^token: .*|token: $TOKEN|" config.yml
                 fi
-                sed -i '/^username: /d; /^password: /d' config.yml
+                if [ -n "$(tail -c 1 config.yml)" ]; then echo >> config.yml; fi
+                if [ -n "$TOKEN" ]; then
+                  sed -i -E "/^[\"']?token[\"']?[[:space:]]*:/d" config.yml
+                  printf "token: '%s'\n" "$TOKEN" >> config.yml
+                fi
+                sed -i -E "/^[\"']?(username|password)[\"']?[[:space:]]*:/d" config.yml
                 if [ -n "$ZURG_USERNAME" ]; then
-                  printf 'username: %s\npassword: %s\n' "$ZURG_USERNAME" "$ZURG_PASSWORD" >> config.yml
+                  u=$(printf %s "$ZURG_USERNAME" | sed "s/'/''/g")
+                  p=$(printf %s "$ZURG_PASSWORD" | sed "s/'/''/g")
+                  printf "username: '%s'\npassword: '%s'\n" "$u" "$p" >> config.yml
                 fi
                 exec /app/zurg
         caproverExtra:
@@ -40,12 +45,17 @@ caproverLegacyStartup:
                 cd /config
                 if [ ! -f config.yml ]; then
                   printf 'zurg: v1\ntoken: %s\ndirectories:\n  shows:\n    group: media\n    group_order: 10\n    filters:\n      - has_episodes: true\n  movies:\n    group: media\n    group_order: 20\n    only_show_the_biggest_file: true\n' "${TOKEN:-YOUR_RD_API_TOKEN_HERE}" > config.yml
-                elif [ -n "$TOKEN" ]; then
-                  sed -i "s|^token: .*|token: $TOKEN|" config.yml
                 fi
-                sed -i '/^username: /d; /^password: /d' config.yml
+                if [ -n "$(tail -c 1 config.yml)" ]; then echo >> config.yml; fi
+                if [ -n "$TOKEN" ]; then
+                  sed -i -E "/^[\"']?token[\"']?[[:space:]]*:/d" config.yml
+                  printf "token: '%s'\n" "$TOKEN" >> config.yml
+                fi
+                sed -i -E "/^[\"']?(username|password)[\"']?[[:space:]]*:/d" config.yml
                 if [ -n "$ZURG_USERNAME" ]; then
-                  printf 'username: %s\npassword: %s\n' "$ZURG_USERNAME" "$ZURG_PASSWORD" >> config.yml
+                  u=$(printf %s "$ZURG_USERNAME" | sed "s/'/''/g")
+                  p=$(printf %s "$ZURG_PASSWORD" | sed "s/'/''/g")
+                  printf "username: '%s'\npassword: '%s'\n" "$u" "$p" >> config.yml
                 fi
                 exec /app/zurg
 caproverOneClickApp:
