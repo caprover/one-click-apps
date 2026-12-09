@@ -1,0 +1,38 @@
+captainVersion: 5
+services:
+    $$cap_appname:
+        image: ghcr.io/moyufamily/ai-relay:$$cap_version
+        restart: unless-stopped
+        environment:
+            NODE_ENV: production
+            RELAY_DATA_DIR: /app/data
+            ENABLE_SELF_HOSTED_CRON: 'true'
+            RELAY_API_KEY: $$cap_gen_random_hex(32)
+        volumes:
+            - $$cap_appname-data:/app/data
+        caproverExtra:
+            containerHttpPort: '3000'
+caproverOneClickApp:
+    variables:
+        - id: $$cap_version
+          label: AI Relay Version
+          defaultValue: '3.3.2'
+          description: Check GHCR for valid tags at https://github.com/MoyuFamily/ai-relay/pkgs/container/ai-relay
+          validRegex: '/.{1,}/'
+    instructions:
+        start: |-
+            AI Relay is a lightweight, MIT-licensed personal multi-relay AI API gateway unifying OpenAI (/v1/chat/completions, /v1/responses), Claude (/v1/messages), and Gemini Native (/v1beta) endpoints behind a single container with zero external database.
+
+            Features:
+            - Tier 1-2-3 cost routing and automatic multi-relay failover
+            - Retry-After 429 cooldown and automatic 402/401 key quarantine
+            - Unified balance probing for official keys and NewAPI/OneAPI relays
+            - Built-in visual Admin Console at /admin
+        end: |-
+            AI Relay is deployed! Visit https://$$cap_appname.$$cap_root_domain/admin (or http:// before enabling HTTPS) to finish first-time setup and add your upstream providers.
+
+            A random RELAY_API_KEY has been generated automatically. You can view or edit it under App Configs -> Environmental Variables.
+    displayName: AI Relay
+    isOfficial: true
+    description: Lightweight personal multi-relay AI API gateway for OpenAI, Claude, and Gemini with tier routing, failover, and visual Admin Console.
+    documentation: https://github.com/MoyuFamily/ai-relay
