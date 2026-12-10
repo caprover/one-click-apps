@@ -1,0 +1,97 @@
+captainVersion: 5
+services:
+    $$cap_appname:
+        image: ghcr.io/debridmediamanager/zurg-public:$$cap_zurg_version
+        restart: always
+        environment:
+            TOKEN: $$cap_rd_token
+            ZURG_USERNAME: $$cap_zurg_username
+            ZURG_PASSWORD: $$cap_zurg_password
+            LOG_LEVEL: INFO
+        volumes:
+            - $$cap_appname-config:/config
+        # zurg keeps config.yml, the library cache and the logs in /config.
+        # It reads its token and login from config.yml, not the environment:
+        # each start writes TOKEN, ZURG_USERNAME and ZURG_PASSWORD into
+        # config.yml (a first start creates it), so values changed later in the
+        # app's environment variables take effect. Other edits are kept.
+        entrypoint: ['/bin/sh', '-c']
+        command:
+            - |
+                cd /config
+                if [ ! -f config.yml ]; then
+                  printf 'zurg: v1\ntoken: %s\ndirectories:\n  shows:\n    group: media\n    group_order: 10\n    filters:\n      - has_episodes: true\n  movies:\n    group: media\n    group_order: 20\n    only_show_the_biggest_file: true\n' "${TOKEN:-YOUR_RD_API_TOKEN_HERE}" > config.yml
+                fi
+                if [ -n "$(tail -c 1 config.yml)" ]; then echo >> config.yml; fi
+                if [ -n "$TOKEN" ]; then
+                  sed -i -E "/^[\"']?token[\"']?[[:space:]]*:/d" config.yml
+                  printf "token: '%s'\n" "$TOKEN" >> config.yml
+                fi
+                sed -i -E "/^[\"']?(username|password)[\"']?[[:space:]]*:/d" config.yml
+                if [ -n "$ZURG_USERNAME" ]; then
+                  u=$(printf %s "$ZURG_USERNAME" | sed "s/'/''/g")
+                  p=$(printf %s "$ZURG_PASSWORD" | sed "s/'/''/g")
+                  printf "username: '%s'\npassword: '%s'\n" "$u" "$p" >> config.yml
+                fi
+                exec /app/zurg
+        caproverExtra:
+            containerHttpPort: '9999'
+caproverLegacyStartup:
+    $$cap_appname:
+        command:
+            - /bin/sh
+            - -c
+            - |
+                cd /config
+                if [ ! -f config.yml ]; then
+                  printf 'zurg: v1\ntoken: %s\ndirectories:\n  shows:\n    group: media\n    group_order: 10\n    filters:\n      - has_episodes: true\n  movies:\n    group: media\n    group_order: 20\n    only_show_the_biggest_file: true\n' "${TOKEN:-YOUR_RD_API_TOKEN_HERE}" > config.yml
+                fi
+                if [ -n "$(tail -c 1 config.yml)" ]; then echo >> config.yml; fi
+                if [ -n "$TOKEN" ]; then
+                  sed -i -E "/^[\"']?token[\"']?[[:space:]]*:/d" config.yml
+                  printf "token: '%s'\n" "$TOKEN" >> config.yml
+                fi
+                sed -i -E "/^[\"']?(username|password)[\"']?[[:space:]]*:/d" config.yml
+                if [ -n "$ZURG_USERNAME" ]; then
+                  u=$(printf %s "$ZURG_USERNAME" | sed "s/'/''/g")
+                  p=$(printf %s "$ZURG_PASSWORD" | sed "s/'/''/g")
+                  printf "username: '%s'\npassword: '%s'\n" "$u" "$p" >> config.yml
+                fi
+                exec /app/zurg
+caproverOneClickApp:
+    variables:
+        - id: $$cap_zurg_version
+          label: zurg Version
+          defaultValue: 'v1.0.1'
+          description: Check the releases for valid tags https://github.com/debridmediamanager/zurg-public/releases
+          validRegex: /^v([0-9]+)\.([0-9]+)\.([0-9]+)$/
+        - id: $$cap_rd_token
+          label: Real-Debrid API Token
+          description: Your token from https://real-debrid.com/apitoken
+          validRegex: /^[A-Za-z0-9]{20,}$/
+        - id: $$cap_zurg_username
+          label: WebDAV and Dashboard Username
+          defaultValue: zurg
+          validRegex: /^[A-Za-z0-9_.-]{1,64}$/
+        - id: $$cap_zurg_password
+          label: WebDAV and Dashboard Password
+          defaultValue: $$cap_gen_random_hex(24)
+          validRegex: /^[A-Za-z0-9_.-]{8,128}$/
+    instructions:
+        start: >-
+            zurg serves your Real-Debrid library as a WebDAV folder, with a dashboard to manage it.
+            Plex, Jellyfin, Emby and Infuse read the folder like a normal drive, while the files stay on Real-Debrid and stream when played.
+            You need your Real-Debrid API token from https://real-debrid.com/apitoken.
+        end: >-
+            zurg is starting. It loads your library in the first minute or two.
+
+
+            The dashboard is at http://$$cap_appname.$$cap_root_domain and the WebDAV folder at http://$$cap_appname.$$cap_root_domain/dav/.
+            Both ask for the username and password you chose. Enable HTTPS for the app in its HTTP Settings before using them over the internet.
+
+
+            The other settings are in config.yml in the app's persistent directory /config (also on the dashboard's Config page).
+    displayName: zurg
+    isOfficial: true
+    description: Your Real-Debrid library as a WebDAV folder for Plex, Jellyfin, Emby and Infuse. Free, closed-source software.
+    documentation: https://notes.debridmediamanager.com/zurg/
