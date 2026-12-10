@@ -93,5 +93,5 @@ caproverOneClickApp:
             The other settings are in config.yml in the app's persistent directory /config (also on the dashboard's Config page).
     displayName: zurg
     isOfficial: true
-    description: Your Real-Debrid library as a WebDAV folder for Plex, Jellyfin, Emby and Infuse. Free, closed-source software.
+    description: Your Real-Debrid library as a WebDAV folder for Plex, Jellyfin, Emby and Infuse. Free, closed-source software. Website: https://zurg.debridmediamanager.com/
     documentation: https://notes.debridmediamanager.com/zurg/
