@@ -82,4 +82,4 @@ caproverOneClickApp:
     displayName: BrowserBox (BYOL)
     isOfficial: false
     description: Remote browser isolation you host yourself. Commercial software, bring your own BrowserBox license key.
-    documentation: https://browserbox.io/go/cat-caprover?to=truenas
+    documentation: https://docs.browserbox.io/
