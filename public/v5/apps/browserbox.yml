@@ -28,7 +28,7 @@ caproverOneClickApp:
           validRegex: '/.{1,}/'
         - id: '$$cap_license_key'
           label: BrowserBox license key
-          description: Your own BrowserBox license key. Get a free 14-day evaluation for organisations, or a paid 7-day evaluation, at https://browserbox.io/go/cat-caprover?to=truenas
+          description: Your own BrowserBox license key. Get a free 14-day evaluation for organisations, or a paid 7-day evaluation, at https://browserbox.io/go/cat-caprover?to=evaluate
           validRegex: '/.{8,}/'
         - id: '$$cap_accept_agreement'
           label: Accept DOSAYGO terms and BrowserBox license (type true)
@@ -58,7 +58,7 @@ caproverOneClickApp:
         start: |-
             BrowserBox is commercial remote browser isolation software. This template runs the official image
             and needs your own license key (bring your own license). Get a license, a free 14-day evaluation for organisations, or a paid 7-day evaluation:
-            https://browserbox.io/go/cat-caprover?to=truenas
+            https://browserbox.io/go/cat-caprover?to=evaluate
 
             BrowserBox needs four HTTPS hostnames that all point at this one app. Create four DNS records
             for your CapRover server first. Needs at least 4 GB RAM.
