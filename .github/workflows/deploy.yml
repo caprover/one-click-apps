@@ -14,12 +14,8 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
-    deploy:
+    build:
         runs-on: ubuntu-latest
-
-        environment:
-            name: github-pages
-            url: ${{ steps.deployment.outputs.page_url }}
 
         steps:
             - uses: actions/checkout@v7
@@ -35,5 +31,19 @@ jobs:
             - uses: actions/upload-pages-artifact@v5
               with:
                   path: dist
+
+    # Kept separate from build so that re-running a failed deployment
+    # only re-runs this job. When upload and deploy shared a job, a
+    # re-run uploaded a second "github-pages" artifact and
+    # deploy-pages then failed on the duplicate (run 48820415211).
+    deploy:
+        needs: build
+        runs-on: ubuntu-latest
+
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+
+        steps:
             - id: deployment
               uses: actions/deploy-pages@v5
