@@ -62,7 +62,7 @@ caproverOneClickApp:
     variables:
         - id: $$cap_nextcloud_version
           label: Nextcloud Version
-          defaultValue: 33.0.8
+          defaultValue: 35.0.4
           description: >-
               Check out their Docker page for the valid tags https://hub.docker.com/_/nextcloud?tab=tags
 
