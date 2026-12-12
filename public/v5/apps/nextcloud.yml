@@ -43,6 +43,7 @@ services:
             NEXTCLOUD_ADMIN_PASSWORD: $$cap_admin_pass
             NEXTCLOUD_TRUSTED_DOMAINS: $$cap_appname.$$cap_root_domain $$cap_hostnames
             PHP_UPLOAD_LIMIT: $$cap_php_upload
+            APACHE_BODY_LIMIT: 0
             PHP_MEMORY_LIMIT: $$cap_php_memory
             PHP_OPCACHE_MEMORY_CONSUMPTION: $$cap_php_opcache
     $$cap_appname-cron:
@@ -62,7 +63,7 @@ caproverOneClickApp:
     variables:
         - id: $$cap_nextcloud_version
           label: Nextcloud Version
-          defaultValue: 33.0.8
+          defaultValue: 35.0.4
           description: >-
               Check out their Docker page for the valid tags https://hub.docker.com/_/nextcloud?tab=tags
 
@@ -71,12 +72,12 @@ caproverOneClickApp:
           validRegex: /^((?!fpm)\S)+$/
         - id: $$cap_redis_version
           label: Redis Version
-          defaultValue: 8.2.9
+          defaultValue: 8.12.2
           description: Check out their Docker page for the valid tags https://hub.docker.com/_/redis?tab=tags
           validRegex: /^([^\s^\/])+$/
         - id: $$cap_mariadb_version
           label: MariaDB (database) version
-          defaultValue: 11.8.9
+          defaultValue: 11.8.10
           description: Check out their Docker page for the valid tags https://hub.docker.com/_/mariadb?tab=tags
           validRegex: /^([^\s^\/])+$/
         - id: $$cap_db_user
@@ -110,12 +111,12 @@ caproverOneClickApp:
         - id: $$cap_php_upload
           label: PHP upload limit
           defaultValue: 512M
-          description: Define the maximum upload limit. You need also to increase the nginx upload limit (`client_max_body_size 1024M` in the server block of nginx config) for WebDav.
+          description: The largest single upload Nextcloud accepts, such as 512M or 16G. CapRover's nginx also stops any request over 500m by default, so to go higher also raise `client_max_body_size` in this app's nginx configuration.
           validRegex: /^([a-zA-Z0-9])+$/
         - id: $$cap_php_memory
           label: PHP memory limit
           defaultValue: 512M
-          description: Define the memory limit.
+          description: The memory one PHP request may use, such as 512M or 1G. Nextcloud warns when this is below 512M.
           validRegex: /^([a-zA-Z0-9])+$/
         - id: $$cap_php_opcache
           label: PHP Opcache limit
