@@ -43,6 +43,7 @@ services:
             NEXTCLOUD_ADMIN_PASSWORD: $$cap_admin_pass
             NEXTCLOUD_TRUSTED_DOMAINS: $$cap_appname.$$cap_root_domain $$cap_hostnames
             PHP_UPLOAD_LIMIT: $$cap_php_upload
+            APACHE_BODY_LIMIT: 0
             PHP_MEMORY_LIMIT: $$cap_php_memory
             PHP_OPCACHE_MEMORY_CONSUMPTION: $$cap_php_opcache
     $$cap_appname-cron:
@@ -71,12 +72,12 @@ caproverOneClickApp:
           validRegex: /^((?!fpm)\S)+$/
         - id: $$cap_redis_version
           label: Redis Version
-          defaultValue: 8.2.9
+          defaultValue: 8.12.2
           description: Check out their Docker page for the valid tags https://hub.docker.com/_/redis?tab=tags
           validRegex: /^([^\s^\/])+$/
         - id: $$cap_mariadb_version
           label: MariaDB (database) version
-          defaultValue: 11.8.9
+          defaultValue: 11.8.10
           description: Check out their Docker page for the valid tags https://hub.docker.com/_/mariadb?tab=tags
           validRegex: /^([^\s^\/])+$/
         - id: $$cap_db_user
