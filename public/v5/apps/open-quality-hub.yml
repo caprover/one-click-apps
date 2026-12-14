@@ -27,7 +27,7 @@ caproverOneClickApp:
     variables:
         - id: $$cap_oqh_version
           label: Open Quality Hub Version
-          defaultValue: latest
+          defaultValue: 0.3.0
           description: Check Docker Hub for valid tags https://hub.docker.com/r/openqualityhub/openqualityhub/tags
           validRegex: /^([^\s^\/])+$/
         - id: $$cap_db_password
