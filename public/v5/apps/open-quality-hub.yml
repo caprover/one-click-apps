@@ -1,0 +1,67 @@
+captainVersion: 5
+services:
+    $$cap_appname-db:
+        image: postgres:17-alpine
+        volumes:
+            - $$cap_appname-db-data:/var/lib/postgresql/data
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: oqh
+            POSTGRES_PASSWORD: $$cap_db_password
+            POSTGRES_DB: openqualityhub
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+    $$cap_appname:
+        image: openqualityhub/openqualityhub:$$cap_oqh_version
+        depends_on:
+            - $$cap_appname-db
+        restart: unless-stopped
+        environment:
+            DATABASE_URL: jdbc:postgresql://srv-captain--$$cap_appname-db:5432/openqualityhub
+            DATABASE_USERNAME: oqh
+            DATABASE_PASSWORD: $$cap_db_password
+            JWT_SECRET: $$cap_jwt_secret
+        caproverExtra:
+            containerHttpPort: '9000'
+caproverOneClickApp:
+    variables:
+        - id: $$cap_oqh_version
+          label: Open Quality Hub Version
+          defaultValue: latest
+          description: Check Docker Hub for valid tags https://hub.docker.com/r/openqualityhub/openqualityhub/tags
+          validRegex: /^([^\s^\/])+$/
+        - id: $$cap_db_password
+          label: Database Password
+          description: Password for the PostgreSQL database (min 8 characters)
+          defaultValue: $$cap_gen_random_hex(16)
+          validRegex: /^.{8,}$/
+        - id: $$cap_jwt_secret
+          label: JWT Secret
+          description: Secret key for signing JWT tokens (min 32 characters)
+          defaultValue: $$cap_gen_random_hex(32)
+          validRegex: /^.{32,}$/
+    instructions:
+        start: >-
+            Open Quality Hub is an open-source quality engineering and test management platform.
+
+            It supports multi-framework test import (JUnit, Playwright, Cypress, TestNG, Maestro),
+            flaky test detection, AI-powered failure analysis, release quality gates,
+            and Slack/Teams notifications.
+
+            Self-hosted, AGPL-3.0. All-in-one Docker image with built-in React frontend.
+
+            Enter your configuration parameters and click Next.
+        end: >-
+            Open Quality Hub is now running!
+
+            Access it at: http://$$cap_appname.$$cap_root_domain
+
+            Default demo credentials:
+              Email: sarah.chen@demo.oqh
+              Password: Demo123!
+
+            Documentation: https://github.com/saadfikri/OpenQualityHub
+    displayName: Open Quality Hub
+    isOfficial: false
+    description: Open-source quality engineering and test management platform with multi-framework test import, flaky test detection, AI failure analysis, and release quality gates.
+    documentation: https://github.com/saadfikri/OpenQualityHub
