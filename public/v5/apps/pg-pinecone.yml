@@ -1,7 +1,7 @@
 captainVersion: 5
 services:
     $$cap_appname:
-        image: pineconeteam/pg_pinecone:0.13.0-pg18
+        image: pineconeteam/pg_pinecone:0.15.0-pg18
         volumes:
             - $$cap_appname-data:/var/lib/postgresql
         entrypoint:
@@ -34,7 +34,7 @@ caproverOneClickApp:
           validRegex: /.{1,}/
     instructions:
         start: |-
-            PostgreSQL 18 with pg_pinecone 0.13.0. Same SQL as pgvector. Filters run during search, and the rows stay in Postgres.
+            PostgreSQL 18 with pg_pinecone 0.15.0. Same SQL as pgvector. Filters run during search, and the rows stay in Postgres.
             The first boot creates the vector and pg_pinecone extensions.
             The x86_64 build needs a CPU with x86-64-v3. On an older amd64 host the container logs an illegal instruction and exits.
         end: |-
