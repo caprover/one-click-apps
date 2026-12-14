@@ -26,42 +26,30 @@ services:
 caproverOneClickApp:
     variables:
         - id: $$cap_oqh_version
-          label: Open Quality Hub Version
+          label: Version
           defaultValue: 0.3.0
-          description: Check Docker Hub for valid tags https://hub.docker.com/r/openqualityhub/openqualityhub/tags
+          description: See https://hub.docker.com/r/openqualityhub/openqualityhub/tags
           validRegex: /^([^\s^\/])+$/
         - id: $$cap_db_password
-          label: Database Password
-          description: Password for the PostgreSQL database (min 8 characters)
+          label: Database password
           defaultValue: $$cap_gen_random_hex(16)
           validRegex: /^.{8,}$/
         - id: $$cap_jwt_secret
-          label: JWT Secret
-          description: Secret key for signing JWT tokens (min 32 characters)
+          label: JWT secret (min 32 chars)
           defaultValue: $$cap_gen_random_hex(32)
           validRegex: /^.{32,}$/
     instructions:
         start: >-
-            Open Quality Hub is an open-source quality engineering and test management platform.
-
-            It supports multi-framework test import (JUnit, Playwright, Cypress, TestNG, Maestro),
-            flaky test detection, AI-powered failure analysis, release quality gates,
-            and Slack/Teams notifications.
-
-            Self-hosted, AGPL-3.0. All-in-one Docker image with built-in React frontend.
-
-            Enter your configuration parameters and click Next.
+            Self-hosted test management platform. Collects results from JUnit, Playwright,
+            Cypress, TestNG and Maestro; tracks flaky tests and blocks releases when pass
+            rates fall below threshold. Spring Boot 3 + React 19 + nginx in a single image.
+            AGPL-3.0.
         end: >-
-            Open Quality Hub is now running!
+            Running at http://$$cap_appname.$$cap_root_domain
 
-            Access it at: http://$$cap_appname.$$cap_root_domain
-
-            Default demo credentials:
-              Email: sarah.chen@demo.oqh
-              Password: Demo123!
-
-            Documentation: https://github.com/saadfikri/OpenQualityHub
+            Demo: sarah.chen@demo.oqh / Demo123!
+            Source: https://github.com/saadfikri/OpenQualityHub
     displayName: Open Quality Hub
     isOfficial: false
-    description: Open-source quality engineering and test management platform with multi-framework test import, flaky test detection, AI failure analysis, and release quality gates.
+    description: Self-hosted test management — JUnit/Playwright/Cypress/TestNG/Maestro import, flaky test detection, release quality gates. AGPL-3.0.
     documentation: https://github.com/saadfikri/OpenQualityHub
