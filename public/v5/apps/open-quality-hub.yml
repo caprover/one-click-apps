@@ -40,10 +40,10 @@ caproverOneClickApp:
           validRegex: /^.{32,}$/
     instructions:
         start: >-
-            Self-hosted test management platform. Collects results from JUnit, Playwright,
-            Cypress, TestNG and Maestro; tracks flaky tests and blocks releases when pass
-            rates fall below threshold. Spring Boot 3 + React 19 + nginx in a single image.
-            AGPL-3.0.
+            Quality gate and test reporting platform. Aggregates CI results from JUnit,
+            Playwright, Cypress, TestNG and Maestro; detects flaky tests with AI analysis;
+            blocks releases when pass rate falls below your configured threshold.
+            Spring Boot 3 + React 19 + nginx in one image. AGPL-3.0.
         end: >-
             Running at http://$$cap_appname.$$cap_root_domain
 
@@ -51,5 +51,5 @@ caproverOneClickApp:
             Source: https://github.com/saadfikri/OpenQualityHub
     displayName: Open Quality Hub
     isOfficial: false
-    description: Self-hosted test management — JUnit/Playwright/Cypress/TestNG/Maestro import, flaky test detection, release quality gates. AGPL-3.0.
+    description: Quality gate for CI test results — JUnit/Playwright/Cypress/TestNG/Maestro import, flaky test detection, configurable release thresholds. AGPL-3.0.
     documentation: https://github.com/saadfikri/OpenQualityHub
