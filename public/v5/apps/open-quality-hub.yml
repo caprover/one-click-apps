@@ -35,9 +35,9 @@ caproverOneClickApp:
           defaultValue: $$cap_gen_random_hex(16)
           validRegex: /^.{8,}$/
         - id: $$cap_jwt_secret
-          label: JWT secret (min 32 chars)
-          defaultValue: $$cap_gen_random_hex(32)
-          validRegex: /^.{32,}$/
+          label: JWT secret
+          defaultValue: $$cap_gen_random_hex(64)
+          validRegex: /^.{64,}$/
     instructions:
         start: >-
             Quality gate and test reporting platform. Aggregates CI results from JUnit,
@@ -45,9 +45,9 @@ caproverOneClickApp:
             blocks releases when pass rate falls below your configured threshold.
             Spring Boot 3 + React 19 + nginx in one image. AGPL-3.0.
         end: >-
-            Running at http://$$cap_appname.$$cap_root_domain
+            Open Quality Hub is running at http://$$cap_appname.$$cap_root_domain
 
-            Demo: sarah.chen@demo.oqh / Demo123!
+            Navigate to that URL to register the first administrator account.
             Source: https://github.com/saadfikri/OpenQualityHub
     displayName: Open Quality Hub
     isOfficial: false
