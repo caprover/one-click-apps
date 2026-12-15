@@ -1,0 +1,75 @@
+captainVersion: 5
+services:
+    '$$cap_appname':
+        image: ghcr.io/marblesend/marblesend:$$cap_version
+        environment:
+            MARBLESEND_SETUP_TOKEN: '$$cap_setup_token'
+        volumes:
+            - '$$cap_appname-app:/var/www/html'
+        depends_on:
+            - '$$cap_appname-db'
+        caproverExtra:
+            containerHttpPort: '80'
+    '$$cap_appname-worker':
+        image: ghcr.io/marblesend/marblesend:$$cap_version
+        entrypoint: ['sh', '-c']
+        command:
+            - "while true; do if [ -f /var/www/html/app/config/config.php ]; then su -s /bin/sh -c 'php /var/www/html/worker.php' www-data; fi; sleep 60; done"
+        volumes:
+            - '$$cap_appname-app:/var/www/html'
+        depends_on:
+            - '$$cap_appname'
+            - '$$cap_appname-db'
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+    '$$cap_appname-db':
+        image: mariadb:10.11
+        environment:
+            MARIADB_DATABASE: marblesend
+            MARIADB_USER: marblesend
+            MARIADB_PASSWORD: '$$cap_db_pass'
+            MARIADB_RANDOM_ROOT_PASSWORD: '1'
+        volumes:
+            - '$$cap_appname-db:/var/lib/mysql'
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+caproverLegacyStartup:
+    '$$cap_appname-worker':
+        command:
+            - sh
+            - -c
+            - "while true; do if [ -f /var/www/html/app/config/config.php ]; then su -s /bin/sh -c 'php /var/www/html/worker.php' www-data; fi; sleep 60; done"
+caproverOneClickApp:
+    variables:
+        - id: '$$cap_version'
+          label: MarbleSend version
+          defaultValue: '1.10.7'
+          description: Image tag on https://github.com/marblesend/marblesend/pkgs/container/marblesend. Later updates are installed from the application's own Update page.
+          validRegex: "/^([^\\s^\\/])+$/"
+        - id: '$$cap_db_pass'
+          label: Database password
+          defaultValue: $$cap_gen_random_hex(32)
+          description: Password of the MariaDB user marblesend. You type it once in the setup wizard.
+          validRegex: '/^[A-Za-z0-9]{16,}$/'
+        - id: '$$cap_setup_token'
+          label: Setup token
+          defaultValue: $$cap_gen_random_hex(32)
+          description: Asked once before the setup wizard opens, so nobody else can set up your installation.
+          validRegex: '/^[A-Za-z0-9]{16,}$/'
+    instructions:
+        start: |-
+            MarbleSend Community is self-hosted email marketing: contacts and groups, email design, campaigns sent through your own SMTP service, opens and clicks.
+
+            This installs the application, a worker that runs every minute, and a MariaDB database.
+        end: |-
+            MarbleSend is deployed. Before you open it:
+
+            1. In the app $$cap_appname, enable HTTPS and force HTTPS. The application only works over https.
+            2. Open https://YOUR-APP-DOMAIN/migrate-web.php?setup=1 and paste the setup token: $$cap_setup_token
+            3. In the database step use host srv-captain--$$cap_appname-db, database marblesend, user marblesend and password $$cap_db_pass
+
+            Updates are installed from the Update page inside MarbleSend. Changing the image version here does not update an existing installation.
+    displayName: MarbleSend Community
+    isOfficial: true
+    description: Self-hosted email marketing with contacts, campaigns and your own SMTP service. Free software under the AGPL v3.
+    documentation: https://marblesend.com/en/docs/
