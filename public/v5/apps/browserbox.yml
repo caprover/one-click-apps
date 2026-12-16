@@ -68,10 +68,15 @@ caproverOneClickApp:
             Next steps:
             1. Open the app, HTTP Settings: enable HTTPS and add the four hostnames you entered as custom
                domains (enable HTTPS on each). Turn on Websocket Support if it is off.
-            2. Under App Configs, Service Update Override, set TaskTemplate.ContainerSpec.StopGracePeriod
-               to 300000000000 (300 seconds in nanoseconds) so sessions drain cleanly on stop. CapRover also
-               does not support shm_size; BrowserBox uses its own shared-memory avoidance, so adding a 1 GB
-               /dev/shm there is optional.
+            2. Docker's default seccomp profile blocks system calls that Chromium's own sandbox needs, so Chromium
+               does not start and no page opens. The BrowserBox image ships a profile that allows them. CapRover
+               cannot take one from a template, so on the Docker node run this command. It prints the Service
+               Update Override, with the profile from the image and a 300 second stop grace period (so sessions
+               drain cleanly on stop), ready to paste:
+               printf '{"TaskTemplate":{"ContainerSpec":{"StopGracePeriod":300000000000,"Privileges":{"Seccomp":{"Mode":"custom","Profile":"%s"}}}}}\n' "$(docker run --rm --entrypoint base64 ghcr.io/browserbox/browserbox:$$cap_version -w0 /usr/local/bin/bbx-docker.d/chrome-seccomp.json)"
+               Paste the output under App Configs, Service Update Override, save and update. CapRover does not
+               support shm_size; BrowserBox uses its own shared-memory avoidance, so adding a 1 GB /dev/shm
+               there is optional.
             3. On the Docker node hosting the BrowserBox container, retrieve the generated login link from
                /home/bbuser/.config/dosaygo/bbpro/login.link, for example:
                container_id="$(docker ps -q -f 'label=com.docker.swarm.service.name=$$cap_appname' | head -n 1)"
