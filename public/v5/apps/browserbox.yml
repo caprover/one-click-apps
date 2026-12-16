@@ -73,10 +73,10 @@ caproverOneClickApp:
                cannot take one from a template, so on the Docker node run this command. It prints the Service
                Update Override, with the profile from the image and a 300 second stop grace period (so sessions
                drain cleanly on stop), ready to paste:
-               printf '{"TaskTemplate":{"ContainerSpec":{"StopGracePeriod":300000000000,"Privileges":{"Seccomp":{"Mode":"custom","Profile":"%s"}}}}}\n' "$(docker run --rm --entrypoint base64 ghcr.io/browserbox/browserbox:$$cap_version -w0 /usr/local/bin/bbx-docker.d/chrome-seccomp.json)"
-               Paste the output under App Configs, Service Update Override, save and update. CapRover does not
-               support shm_size; BrowserBox uses its own shared-memory avoidance, so adding a 1 GB /dev/shm
-               there is optional.
+               p="$(docker run --rm --entrypoint base64 ghcr.io/browserbox/browserbox:$$cap_version -w0 /usr/local/bin/bbx-docker.d/chrome-seccomp.json)" && [ -n "$p" ] && printf '{"TaskTemplate":{"ContainerSpec":{"StopGracePeriod":300000000000,"Privileges":{"Seccomp":{"Mode":"custom","Profile":"%s"}}}}}\n' "$p"
+               If it prints nothing, fix the Docker error it shows and run it again. Paste the output under App
+               Configs, Service Update Override, save and update. CapRover does not support shm_size; BrowserBox
+               uses its own shared-memory avoidance, so adding a 1 GB /dev/shm there is optional.
             3. On the Docker node hosting the BrowserBox container, retrieve the generated login link from
                /home/bbuser/.config/dosaygo/bbpro/login.link, for example:
                container_id="$(docker ps -q -f 'label=com.docker.swarm.service.name=$$cap_appname' | head -n 1)"
