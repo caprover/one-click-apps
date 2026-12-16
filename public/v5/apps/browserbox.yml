@@ -70,7 +70,9 @@ caproverOneClickApp:
             1. Open the app, HTTP Settings: enable HTTPS and add the four hostnames you entered as custom
                domains (enable HTTPS on each). Turn on Websocket Support if it is off.
             2. Docker's default seccomp profile blocks system calls that Chromium's own sandbox needs, so Chromium
-               does not start and no page opens. The BrowserBox image ships a profile that allows them. CapRover
+               does not start and no page opens. This step needs CapRover 1.14.1 or later and Docker 25 or later:
+               older versions save the override but drop the profile without an error, so update first.
+               The BrowserBox image ships a profile that allows those calls. CapRover
                cannot take one from a template, so on the Docker node run this command. It prints the Service
                Update Override, with the profile from the image and a 300 second stop grace period (so sessions
                drain cleanly on stop), ready to paste:
