@@ -15,7 +15,7 @@ caproverOneClickApp:
     variables:
         - id: $$cap_trackhop_version
           label: Trackhop Version
-          defaultValue: 2.4.0
+          defaultValue: 2.4.1
           description: The image's tags are listed at https://github.com/xlollx/Trackhop/pkgs/container/trackhop
           validRegex: /^([^\s^\/])+$/
         - id: $$cap_trackhop_password
