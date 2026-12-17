@@ -8,6 +8,7 @@ services:
             LICENSE_KEY: $$cap_license_key
             BBX_TEST_AGREEMENT: $$cap_accept_agreement
             PORT: 8080
+            BBX_HOSTNAME: $$cap_host_main
             BBX_SERVICE_HOSTS: '{"main":"$$cap_host_main","audio":"$$cap_host_audio","docs":"$$cap_host_docs","devtools":"$$cap_host_devtools"}'
             LOGIN_TOKEN: $$cap_gen_random_hex(32)
         volumes:
@@ -23,8 +24,8 @@ caproverOneClickApp:
     variables:
         - id: '$$cap_version'
           label: BrowserBox image tag
-          defaultValue: '21.1.4@sha256:b29fd2990dd98d9eb6bb10071953bf01079f518f1a208efa0749f84f9f4c1078'
-          description: Tag of ghcr.io/browserbox/browserbox (pinned to 21.1.4 by multi-arch digest). Check ghcr.io/browserbox/browserbox for newer releases.
+          defaultValue: '21.1.6@sha256:6babe0e86d03500a9cb5d8987489c84897c035c4119817502bd2fa0b6b5517c8'
+          description: Tag of ghcr.io/browserbox/browserbox (pinned to 21.1.6 by multi-arch digest). Check ghcr.io/browserbox/browserbox for newer releases.
           validRegex: '/.{1,}/'
         - id: '$$cap_license_key'
           label: BrowserBox license key
