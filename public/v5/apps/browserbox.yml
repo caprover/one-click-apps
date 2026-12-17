@@ -38,23 +38,23 @@ caproverOneClickApp:
         - id: '$$cap_host_main'
           label: Main hostname
           defaultValue: 'browser.example.com'
-          description: Public hostname for the browser. Add it as a custom domain of this app after install.
-          validRegex: '/^[a-zA-Z0-9.-]+$/'
+          description: Public hostname for the browser. Add it as a custom domain of this app after install. Omit the final dot.
+          validRegex: '/^[a-zA-Z0-9.-]*[a-zA-Z0-9-]$/'
         - id: '$$cap_host_audio'
           label: Audio hostname
           defaultValue: 'audio.example.com'
-          description: Second hostname. Also add it as a custom domain of this app.
-          validRegex: '/^[a-zA-Z0-9.-]+$/'
+          description: Second hostname. Also add it as a custom domain of this app. Omit the final dot.
+          validRegex: '/^[a-zA-Z0-9.-]*[a-zA-Z0-9-]$/'
         - id: '$$cap_host_docs'
           label: Documents hostname
           defaultValue: 'docs.example.com'
-          description: Third hostname. Also add it as a custom domain of this app.
-          validRegex: '/^[a-zA-Z0-9.-]+$/'
+          description: Third hostname. Also add it as a custom domain of this app. Omit the final dot.
+          validRegex: '/^[a-zA-Z0-9.-]*[a-zA-Z0-9-]$/'
         - id: '$$cap_host_devtools'
           label: DevTools hostname
           defaultValue: 'devtools.example.com'
-          description: Fourth hostname. Also add it as a custom domain of this app.
-          validRegex: '/^[a-zA-Z0-9.-]+$/'
+          description: Fourth hostname. Also add it as a custom domain of this app. Omit the final dot.
+          validRegex: '/^[a-zA-Z0-9.-]*[a-zA-Z0-9-]$/'
     instructions:
         start: |-
             BrowserBox is commercial remote browser isolation software. This template runs the official image
