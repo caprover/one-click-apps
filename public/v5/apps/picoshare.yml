@@ -13,7 +13,7 @@ caproverOneClickApp:
     variables:
         - id: '$$cap_version'
           label: PicoShare Version
-          defaultValue: '1.4.4'
+          defaultValue: '1.4.5'
           description: Check out their Docker page for the valid tags https://github.com/mtlynch/picoshare/releases
           validRegex: "/^([^\\s^\\/])+$/"
         - id: '$$cap_ps_shared_secret'

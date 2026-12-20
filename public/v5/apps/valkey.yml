@@ -14,7 +14,7 @@ caproverOneClickApp:
         - id: $$cap_valkey_version
           label: Valkey Version Tag
           description: 'Check out their Docker page for the valid tags: https://hub.docker.com/r/valkey/valkey/tags'
-          defaultValue: '8.0.1-alpine'
+          defaultValue: '8.0.14-alpine'
           validRegex: /^([^\s^\/])+$/
         - id: $$cap_valkey_extra_flags
           label: Valkey extra flags
