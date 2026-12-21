@@ -24,12 +24,15 @@ caproverOneClickApp:
           validRegex: /^/(?!/)/
     instructions:
         start: >-
-            This is a **fast** (like faster than your PC fast) **directory-first photo gallery website**, optimised for running on low resource servers (especially on raspberry pi).
-        end: >-
-            You're done! 😄
+            PiGallery2 displays photos from an existing folder on your server.
 
-            ⚠️ Default user: `admin` pass: `admin`. (It is not possible to change the admin password, you need to create another user and delete the default admin user).
-            Then restart the container.
+            **Keep the gallery private during setup.** New installations use a default admin password.
+
+            If you are upgrading from 3.x, back up your config and database and read the [4.0.0 upgrade notes](https://github.com/bpatrik/pigallery2/releases/tag/4.0.0#before-you-update) first.
+        end: >-
+            Sign in with username `admin` and password `admin`. Go to **Settings → Users**, click the pencil next to `admin`, enter and confirm a new password, then save.
+
+            If you can't edit the password, create a new user with the **Admin** role. Sign in as that user and delete the default `admin` account before making the gallery public.
     displayName: 'PiGallery2'
     isOfficial: true
     description: A fast directory-first photo gallery website, with rich UI, optimized for running on low resource servers (especially on raspberry pi)
