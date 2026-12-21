@@ -4,6 +4,7 @@ services:
         image: bpatrik/pigallery2:$$cap_version
         environment:
             NODE_ENV: production # set to 'debug' for full debug logging
+            Server-trustProxy: uniquelocal
         volumes:
             - $$cap_appname-config:/app/data/config
             - $$cap_appname-db:/app/data/db
@@ -14,7 +15,7 @@ caproverOneClickApp:
     variables:
         - id: $$cap_version
           label: PiGallery2 Version
-          defaultValue: '3.8.0'
+          defaultValue: '4.0.0'
           description: Check out their docker page for the valid tags https://hub.docker.com/r/bpatrik/pigallery2/tags
           validRegex: /^([^\s^\/])+$/
         - id: $$cap_images
