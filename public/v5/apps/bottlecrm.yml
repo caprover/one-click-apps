@@ -160,7 +160,7 @@ caproverOneClickApp:
     variables:
         - id: $$cap_bottlecrm_version
           label: BottleCRM version
-          defaultValue: 1.45.0
+          defaultValue: 1.45.2
           description: Releases are listed at https://github.com/django-crm/Django-CRM/releases
           validRegex: /^[0-9][0-9a-z.]*$/
         - id: $$cap_email_host
