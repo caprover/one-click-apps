@@ -1,0 +1,215 @@
+captainVersion: 5
+services:
+    $$cap_appname-db:
+        image: postgres:16-alpine
+        restart: always
+        volumes:
+            - $$cap_appname-db-data:/var/lib/postgresql/data
+        environment:
+            POSTGRES_DB: crm_db
+            POSTGRES_PASSWORD: $$cap_postgres_password
+            CRM_PASSWORD: $$cap_db_password
+        # The app must not connect as a superuser, because PostgreSQL skips row-level security for those.
+        command:
+            - sh
+            - -c
+            - |-
+                cat > /docker-entrypoint-initdb.d/init.sh <<'EOF'
+                psql -v ON_ERROR_STOP=1 -v password="$CRM_PASSWORD" --username postgres --dbname crm_db <<'SQL'
+                CREATE ROLE crm_user WITH LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'password';
+                GRANT ALL PRIVILEGES ON DATABASE crm_db TO crm_user;
+                GRANT ALL ON SCHEMA public TO crm_user;
+                SQL
+                EOF
+                exec docker-entrypoint.sh postgres
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+    $$cap_appname-redis:
+        image: redis:7-alpine
+        restart: always
+        volumes:
+            - $$cap_appname-redis-data:/data
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+    $$cap_appname-api:
+        image: ghcr.io/django-crm/bottlecrm-backend:$$cap_bottlecrm_version
+        restart: always
+        volumes:
+            - $$cap_appname-media:/app/media
+        depends_on:
+            - $$cap_appname-db
+            - $$cap_appname-redis
+        environment:
+            DEBUG: 'False'
+            SECRET_KEY: $$cap_secret_key
+            RELAY_SECRET: $$cap_relay_secret
+            ALLOWED_HOSTS: $$cap_appname-api.$$cap_root_domain,srv-captain--$$cap_appname-api,localhost
+            DOMAIN_NAME: https://$$cap_appname-api.$$cap_root_domain
+            FRONTEND_URL: https://$$cap_appname.$$cap_root_domain
+            CORS_ALLOWED_ORIGINS: https://$$cap_appname.$$cap_root_domain
+            CSRF_TRUSTED_ORIGINS: https://$$cap_appname-api.$$cap_root_domain
+            TRUST_PROXY_SSL_HEADER: 'True'
+            NUM_PROXIES: '1'
+            DBHOST: srv-captain--$$cap_appname-db
+            DBPORT: '5432'
+            DBNAME: crm_db
+            DBUSER: crm_user
+            DBPASSWORD: $$cap_db_password
+            CELERY_BROKER_URL: redis://srv-captain--$$cap_appname-redis:6379/0
+            CELERY_RESULT_BACKEND: redis://srv-captain--$$cap_appname-redis:6379/0
+            CACHE_URL: redis://srv-captain--$$cap_appname-redis:6379/1
+            EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+            EMAIL_HOST: $$cap_email_host
+            EMAIL_PORT: $$cap_email_port
+            EMAIL_HOST_USER: $$cap_email_user
+            EMAIL_HOST_PASSWORD: $$cap_email_password
+            EMAIL_USE_TLS: 'True'
+            DEFAULT_FROM_EMAIL: $$cap_email_from
+        caproverExtra:
+            containerHttpPort: '8000'
+    $$cap_appname-worker:
+        image: ghcr.io/django-crm/bottlecrm-backend:$$cap_bottlecrm_version
+        restart: always
+        command: celery -A crm worker --loglevel=info --concurrency=2
+        volumes:
+            - $$cap_appname-media:/app/media
+        depends_on:
+            - $$cap_appname-db
+            - $$cap_appname-redis
+        environment:
+            DEBUG: 'False'
+            SECRET_KEY: $$cap_secret_key
+            RELAY_SECRET: $$cap_relay_secret
+            ALLOWED_HOSTS: $$cap_appname-api.$$cap_root_domain,srv-captain--$$cap_appname-api,localhost
+            DOMAIN_NAME: https://$$cap_appname-api.$$cap_root_domain
+            FRONTEND_URL: https://$$cap_appname.$$cap_root_domain
+            CORS_ALLOWED_ORIGINS: https://$$cap_appname.$$cap_root_domain
+            CSRF_TRUSTED_ORIGINS: https://$$cap_appname-api.$$cap_root_domain
+            TRUST_PROXY_SSL_HEADER: 'True'
+            NUM_PROXIES: '1'
+            DBHOST: srv-captain--$$cap_appname-db
+            DBPORT: '5432'
+            DBNAME: crm_db
+            DBUSER: crm_user
+            DBPASSWORD: $$cap_db_password
+            CELERY_BROKER_URL: redis://srv-captain--$$cap_appname-redis:6379/0
+            CELERY_RESULT_BACKEND: redis://srv-captain--$$cap_appname-redis:6379/0
+            CACHE_URL: redis://srv-captain--$$cap_appname-redis:6379/1
+            EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+            EMAIL_HOST: $$cap_email_host
+            EMAIL_PORT: $$cap_email_port
+            EMAIL_HOST_USER: $$cap_email_user
+            EMAIL_HOST_PASSWORD: $$cap_email_password
+            EMAIL_USE_TLS: 'True'
+            DEFAULT_FROM_EMAIL: $$cap_email_from
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+    $$cap_appname-beat:
+        image: ghcr.io/django-crm/bottlecrm-backend:$$cap_bottlecrm_version
+        restart: always
+        command: celery -A crm beat --loglevel=info --schedule=/tmp/celerybeat-schedule
+        depends_on:
+            - $$cap_appname-db
+            - $$cap_appname-redis
+        environment:
+            DEBUG: 'False'
+            SECRET_KEY: $$cap_secret_key
+            RELAY_SECRET: $$cap_relay_secret
+            ALLOWED_HOSTS: $$cap_appname-api.$$cap_root_domain,srv-captain--$$cap_appname-api,localhost
+            DOMAIN_NAME: https://$$cap_appname-api.$$cap_root_domain
+            FRONTEND_URL: https://$$cap_appname.$$cap_root_domain
+            CORS_ALLOWED_ORIGINS: https://$$cap_appname.$$cap_root_domain
+            CSRF_TRUSTED_ORIGINS: https://$$cap_appname-api.$$cap_root_domain
+            TRUST_PROXY_SSL_HEADER: 'True'
+            NUM_PROXIES: '1'
+            DBHOST: srv-captain--$$cap_appname-db
+            DBPORT: '5432'
+            DBNAME: crm_db
+            DBUSER: crm_user
+            DBPASSWORD: $$cap_db_password
+            CELERY_BROKER_URL: redis://srv-captain--$$cap_appname-redis:6379/0
+            CELERY_RESULT_BACKEND: redis://srv-captain--$$cap_appname-redis:6379/0
+            CACHE_URL: redis://srv-captain--$$cap_appname-redis:6379/1
+            EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+            EMAIL_HOST: $$cap_email_host
+            EMAIL_PORT: $$cap_email_port
+            EMAIL_HOST_USER: $$cap_email_user
+            EMAIL_HOST_PASSWORD: $$cap_email_password
+            EMAIL_USE_TLS: 'True'
+            DEFAULT_FROM_EMAIL: $$cap_email_from
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+    $$cap_appname:
+        image: ghcr.io/django-crm/bottlecrm-frontend:$$cap_bottlecrm_version
+        restart: always
+        depends_on:
+            - $$cap_appname-api
+        environment:
+            PUBLIC_DJANGO_API_URL: http://srv-captain--$$cap_appname-api:8000
+            RELAY_SECRET: $$cap_relay_secret
+            PROTOCOL_HEADER: x-forwarded-proto
+            ADDRESS_HEADER: X-Forwarded-For
+            XFF_DEPTH: '1'
+        caproverExtra:
+            containerHttpPort: '3000'
+caproverLegacyStartup:
+    $$cap_appname-db: true
+    $$cap_appname-worker: true
+    $$cap_appname-beat: true
+caproverOneClickApp:
+    variables:
+        - id: $$cap_bottlecrm_version
+          label: BottleCRM version
+          defaultValue: 1.45.2
+          description: Releases are listed at https://github.com/django-crm/Django-CRM/releases
+          validRegex: /^[0-9][0-9a-z.]*$/
+        - id: $$cap_email_host
+          label: SMTP server
+          description: People sign in with an emailed link, so nobody can sign in without this. For example smtp.example.com
+          validRegex: /^[A-Za-z0-9.-]+$/
+        - id: $$cap_email_port
+          label: SMTP port
+          defaultValue: '587'
+          description: The STARTTLS port of your SMTP server.
+          validRegex: /^[0-9]+$/
+        - id: $$cap_email_user
+          label: SMTP user name
+        - id: $$cap_email_password
+          label: SMTP password
+        - id: $$cap_email_from
+          label: Sender address
+          description: For example crm@example.com
+          validRegex: /^.+@.+$/
+        - id: $$cap_secret_key
+          label: Secret key
+          defaultValue: $$cap_gen_random_hex(64)
+          validRegex: /^.{32,}$/
+        - id: $$cap_relay_secret
+          label: Secret shared by the app and the API
+          defaultValue: $$cap_gen_random_hex(64)
+          validRegex: /^.{32,}$/
+        - id: $$cap_db_password
+          label: Database password for the app
+          defaultValue: $$cap_gen_random_hex(32)
+          validRegex: /^[A-Za-z0-9]{12,}$/
+        - id: $$cap_postgres_password
+          label: Database password for the administrator
+          defaultValue: $$cap_gen_random_hex(32)
+          validRegex: /^[A-Za-z0-9]{12,}$/
+    instructions:
+        start: |-
+            BottleCRM is an open-source CRM with leads, deals, tickets, invoices and a mobile app.
+
+            You need an SMTP account, because people sign in with an emailed link. The server needs about 2 GB of free memory.
+        end: |-
+            BottleCRM is deployed. The first start creates the database and takes a few minutes.
+
+            Before you sign in, enable HTTPS for both $$cap_appname and $$cap_appname-api in the CapRover dashboard. Sign-in does not work over plain HTTP.
+
+            Then open https://$$cap_appname.$$cap_root_domain, enter your email address and follow the link you receive.
+
+            If you use your own domains instead, update DOMAIN_NAME, FRONTEND_URL, ALLOWED_HOSTS, CORS_ALLOWED_ORIGINS and CSRF_TRUSTED_ORIGINS in $$cap_appname-api, $$cap_appname-worker and $$cap_appname-beat.
+    displayName: BottleCRM
+    isOfficial: true
+    description: Open-source CRM with leads, deals, tickets, invoices and a mobile app
+    documentation: https://github.com/django-crm/Django-CRM/blob/master/docs/self-hosting/docker-production.md
