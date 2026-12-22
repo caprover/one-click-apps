@@ -1,0 +1,37 @@
+captainVersion: 5
+services:
+    $$cap_appname:
+        image: nanocurrency/nano:$$cap_nano_version
+        volumes:
+            - $$cap_appname-data:/root
+        ports:
+            - '$$cap_nano_peering_port:7075'
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+caproverOneClickApp:
+    variables:
+        - id: $$cap_nano_version
+          label: Nano Node Version
+          defaultValue: V28.2
+          description: Check out the Docker page for the valid tags https://hub.docker.com/r/nanocurrency/nano/tags
+          validRegex: /^([^\s^\/])+$/
+        - id: $$cap_nano_peering_port
+          label: Peering Port (TCP)
+          defaultValue: '7075'
+          description: Host port other Nano nodes connect to. It must be reachable from the internet for the node to take part in the network.
+          validRegex: /^([0-9])+$/
+    instructions:
+        start: |-
+            Runs a Nano (XNO) node from the official nanocurrency/nano image, using the configuration the image ships with.
+            The Nano docs recommend at least 8 GB of RAM, a quad-core CPU and an SSD with 400 GB+ of free space for a non-voting node (https://docs.nano.org/running-a-node/overview/#hardware-recommendations).
+            Only the peering port (7075/tcp) is published on the host. RPC (7076) and WebSocket (7078) stay on CapRover's internal network.
+        end: |-
+            Your Nano node is deployed and is now syncing the ledger, which can take many hours. Follow progress in the app logs.
+
+            Other apps on this CapRover instance can reach the node's RPC at http://srv-captain--$$cap_appname:7076 and its WebSocket at ws://srv-captain--$$cap_appname:7078. Do not publish these two ports: RPC can control the node.
+
+            Configuration, ledger and logs live in the persistent volume mounted at /root/Nano.
+    displayName: Nano Node
+    isOfficial: true
+    description: Full node for the Nano (XNO) network, a feeless and fast digital currency. Official nanocurrency/nano image.
+    documentation: Based on the official Docker instructions at https://docs.nano.org/running-a-node/docker-management/
