@@ -24,8 +24,8 @@ caproverOneClickApp:
     variables:
         - id: '$$cap_version'
           label: BrowserBox image tag
-          defaultValue: '21.1.10@sha256:dea4940c2262fd9700903d8d89407ecd088e765731684e4943333a637f883084'
-          description: Tag of ghcr.io/browserbox/browserbox (pinned to 21.1.10 by multi-arch digest). Check ghcr.io/browserbox/browserbox for newer releases.
+          defaultValue: '21.2.1@sha256:385fa3a261f06fb613d2d774cbe0bdc605b26a5c57c99dfdc2b0bfe60dfb2108'
+          description: Tag of ghcr.io/browserbox/browserbox (pinned to 21.2.1 by multi-arch digest). Check ghcr.io/browserbox/browserbox for newer releases.
           validRegex: '/.{1,}/'
         - id: '$$cap_license_key'
           label: BrowserBox license key
