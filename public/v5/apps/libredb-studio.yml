@@ -29,6 +29,7 @@ services:
             LLM_API_KEY: $$cap_llm_api_key
             LLM_MODEL: $$cap_llm_model
             LLM_API_URL: $$cap_llm_api_url
+            LLM_MODEL_EFFORT: $$cap_llm_model_effort
         volumes:
             - $$cap_appname-data:/app/data
         caproverExtra:
@@ -37,8 +38,8 @@ caproverOneClickApp:
     variables:
         - id: $$cap_version
           label: LibreDB Studio Version
-          defaultValue: '1.3.0'
-          description: Image tag to deploy. Always pin a fixed version, never "latest". Example - 1.0.0. Browse all valid tags at https://github.com/libredb/libredb-studio/pkgs/container/libredb-studio
+          defaultValue: '2.6.0'
+          description: Image tag to deploy. Always pin a fixed version, never "latest". Example - 2.6.0. Browse all valid tags at https://github.com/libredb/libredb-studio/pkgs/container/libredb-studio
           validRegex: '/^([^\s^\/])+$/'
         - id: $$cap_admin_email
           label: Admin Email
@@ -63,7 +64,7 @@ caproverOneClickApp:
         - id: $$cap_llm_provider
           label: AI Provider (optional)
           defaultValue: ''
-          description: OPTIONAL - turns on the AI rail (schema description, EXPLAIN summaries, query-safety checks). One of - gemini | openai | ollama | custom. Leave blank to keep AI off. Example - gemini
+          description: OPTIONAL - turns on the AI features (the read-only database agent, schema description, EXPLAIN summaries, query-safety checks). One of - gemini | openai | ollama | custom. Leave blank to keep AI off. Example - gemini
         - id: $$cap_llm_api_key
           label: AI API Key (optional)
           defaultValue: ''
@@ -76,14 +77,17 @@ caproverOneClickApp:
           label: AI API URL (optional)
           defaultValue: ''
           description: OPTIONAL - base URL override, honoured by every provider (required for ollama/custom, optional for gemini/openai). Example for an Ollama app on this same CapRover - http://srv-captain--ollama:11434/v1
+        - id: $$cap_llm_model_effort
+          label: AI Reasoning Effort (optional)
+          defaultValue: ''
+          description: OPTIONAL - reasoning effort, for the openai provider only. One of - none | minimal | low | medium | high | xhigh | max. Which values a model takes is the model's own (gpt-6.1-sol has no none). Leave blank for the model's default. Example - low
     instructions:
         start: |-
             LibreDB Studio is a modern, open-source, web-based SQL IDE for the cloud era.
-            Query forty-one engines - PostgreSQL, MySQL, SQLite, libSQL, DuckDB, Oracle,
-            Db2 LUW, SQL Server, MongoDB, Redis, Couchbase, ClickHouse, Apache Druid,
-            Elasticsearch, OpenSearch, Trino, Databend, Apache Cassandra, Prometheus,
-            InfluxDB (InfluxQL), InfluxDB 3 (SQL), Apache Kafka, etcd, Neo4j, Milvus, Qdrant and Oxia - from your browser, with an ERD viewer, schema diff and optional
-            read-only AI on your own model key.
+            Query PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Redis, ClickHouse and many
+            more engines from your browser, with an ERD viewer, schema diff and optional
+            read-only AI on your own model key. Every engine is listed at
+            https://github.com/libredb/libredb-studio/blob/main/docs/DATABASE_PROVIDERS.md
 
             What you can set below (defaults are sensible - you can usually just click Deploy):
               - Version: the image tag to deploy (a tested fixed version by default).
@@ -107,14 +111,15 @@ caproverOneClickApp:
             Enable HTTPS from the CapRover dashboard for production use. This app
             ships with AUTH_COOKIE_SECURE set to false, because CapRover serves
             plain http until you do that and a browser discards a Secure session
-            cookie over http, which returns you to the sign-in page with no error.
+            cookie over http, so sign-in stops with an error that names
+            AUTH_COOKIE_SECURE.
             The session cookie therefore travels in cleartext until HTTPS is on,
             and so does the password on every sign-in, so keep this app on a
             trusted network until you have switched.
             When you switch, turn on "Force HTTPS" as well. Enabling HTTPS on its
             own leaves http answering on the same domain, and AUTH_COOKIE_SECURE
-            set to true then returns that same silent sign-in loop to anyone who
-            arrives over http. Then set AUTH_COOKIE_SECURE to true under the
+            set to true then stops sign-in with that error for anyone who arrives
+            over http. Then set AUTH_COOKIE_SECURE to true under the
             app's "App Configs" tab and restart. It does not switch back on its
             own.
 
@@ -155,18 +160,18 @@ caproverOneClickApp:
 
             To enable SSO (Auth0/Keycloak/Okta/Azure AD), set
             NEXT_PUBLIC_AUTH_PROVIDER to oidc and add the OIDC_* environment
-            variables under the app's "App Configs" tab. That variable decides
-            only what the sign-in page offers, and there are two things it does
-            not do. It does not hold the OIDC_* variables back: your provider's
-            sign-in route answers as soon as they are set, and OIDC_ADMIN_ROLES
-            then decides who arrives as an admin, so add them when you mean to
-            accept those logins and not before. And it does not close the
-            password route: setting it to oidc takes the password form off the
-            page while the two logins above keep working.
+            variables under the app's "App Configs" tab. That variable does not
+            hold the OIDC_* variables back: your provider's sign-in route
+            answers as soon as they are set, and OIDC_ADMIN_ROLES then decides
+            who arrives as an admin, so add them when you mean to accept those
+            logins and not before. Setting it to oidc takes the password form
+            off the page. In image versions after 2.3.0 your provider is then
+            the only sign-in and the two logins above are refused; up to 2.3.0
+            they keep working.
             To change AI settings later, add or edit the LLM_* variables in the
             same tab.
             See https://github.com/libredb/libredb-studio
     displayName: LibreDB Studio
     isOfficial: false
-    description: Open-source SQL IDE. Query forty-one engines - PostgreSQL, MySQL, Oracle, SQL Server, MongoDB, Redis and more - from your browser, with an ERD viewer, schema diff and optional read-only AI.
+    description: Open-source SQL IDE. Query PostgreSQL, MySQL, Oracle, SQL Server, MongoDB, Redis and many more engines from your browser, with an ERD viewer, schema diff and optional read-only AI.
     documentation: Image and docs - https://github.com/libredb/libredb-studio . Uses ghcr.io/libredb/libredb-studio. Deploys with SQLite persistence; supports OIDC SSO and multiple AI providers via extra env vars.
