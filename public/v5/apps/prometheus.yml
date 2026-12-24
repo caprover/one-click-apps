@@ -18,9 +18,9 @@ caproverOneClickApp:
           validRegex: '/^[a-z0-9._\\/\\-]+$/i'
         - id: '$$cap_version'
           label: Prometheus Docker tag
-          defaultValue: 'v3.5.0'
+          defaultValue: 'v3.5.5'
           description: |
-              Use a concrete tag, not "latest". v3.5.0 is an LTS release. See release notes and tags.
+              Use a concrete tag, not "latest". The 3.5 series is an LTS release line. See release notes and tags.
           validRegex: /^v?\d+\.\d+\.\d+.*$/
     instructions:
         start: |-

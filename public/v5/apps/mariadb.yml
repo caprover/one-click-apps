@@ -17,8 +17,8 @@ caproverOneClickApp:
     variables:
         - id: $$cap_mysql_version
           label: MariaDB Version
-          defaultValue: '10.4'
-          description: Check out their Docker page for the valid tags https://hub.docker.com/_/mariadb?tab=tags
+          defaultValue: '11.4.14'
+          description: Default for new installs. Do not switch an existing data volume to this version without following MariaDB’s upgrade guide. Image tags are listed at https://hub.docker.com/_/mariadb?tab=tags
           validRegex: /^([^\s^\/])+$/
         - id: $$cap_db_pass
           label: MariaDB Root password
