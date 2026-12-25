@@ -1,0 +1,162 @@
+captainVersion: 5
+services:
+    $$cap_appname-postgres:
+        image: postgres:16-alpine
+        restart: always
+        volumes:
+            - $$cap_appname-postgres-data:/var/lib/postgresql/data
+        environment:
+            POSTGRES_USER: lazu
+            POSTGRES_PASSWORD: $$cap_postgres_password
+            POSTGRES_DB: lazu_app
+            TZ: $$cap_tz
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+
+    $$cap_appname-telemetry:
+        image: postgres:16-alpine
+        restart: always
+        volumes:
+            - $$cap_appname-telemetry-data:/var/lib/postgresql/data
+        environment:
+            POSTGRES_USER: lazu
+            POSTGRES_PASSWORD: $$cap_postgres_password
+            POSTGRES_DB: lazu_telemetry
+            TZ: $$cap_tz
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+
+    $$cap_appname-redis:
+        image: redis:7-alpine
+        restart: always
+        command:
+            - sh
+            - -c
+            - exec redis-server --requirepass "$$REDIS_PASSWORD" --maxmemory 256mb --maxmemory-policy noeviction --appendonly yes --appendfsync everysec
+        volumes:
+            - $$cap_appname-redis-data:/data
+        environment:
+            REDIS_PASSWORD: $$cap_redis_password
+            TZ: $$cap_tz
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+
+    $$cap_appname-backend:
+        image: ghcr.io/lazu-ai/lazu/api:$$cap_lazu_version
+        restart: always
+        command: --log-dir /data/logs
+        volumes:
+            - $$cap_appname-backend-data:/data
+        environment:
+            DATABASE_URL: postgresql://lazu:$$cap_postgres_password@srv-captain--$$cap_appname-postgres:5432/lazu_app?sslmode=disable
+            TELEMETRY_DATABASE_URL: postgresql://lazu:$$cap_postgres_password@srv-captain--$$cap_appname-telemetry:5432/lazu_telemetry?sslmode=disable
+            REDIS_CONN_STRING: redis://default:$$cap_redis_password@srv-captain--$$cap_appname-redis:6379/0
+            PROCESS_ROLE: api
+            LAZU_RUN_MIGRATIONS_ON_START: 'true'
+            LAZU_BOOTSTRAP_LEDGER_ON_START: 'true'
+            ROOT_USERNAME: $$cap_root_username
+            ROOT_PASSWORD: $$cap_root_password
+            SESSION_SECRET: $$cap_session_secret
+            CRYPTO_SECRET: $$cap_crypto_secret
+            FRONTEND_BASE_URL: https://$$cap_appname.$$cap_root_domain
+            LOG_LEVEL: warn
+            ACCESS_LOG: 'false'
+            GORM_LOG_LEVEL: error
+            ERROR_LOG_ENABLED: 'true'
+            TZ: $$cap_tz
+            GOMEMLIMIT: 384MiB
+            GOGC: '50'
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+
+    $$cap_appname-worker:
+        image: ghcr.io/lazu-ai/lazu/api:$$cap_lazu_version
+        restart: always
+        entrypoint:
+            - /entrypoint.sh
+            - /worker
+        volumes:
+            - $$cap_appname-backend-data:/data
+        environment:
+            DATABASE_URL: postgresql://lazu:$$cap_postgres_password@srv-captain--$$cap_appname-postgres:5432/lazu_app?sslmode=disable
+            TELEMETRY_DATABASE_URL: postgresql://lazu:$$cap_postgres_password@srv-captain--$$cap_appname-telemetry:5432/lazu_telemetry?sslmode=disable
+            REDIS_CONN_STRING: redis://default:$$cap_redis_password@srv-captain--$$cap_appname-redis:6379/0
+            PROCESS_ROLE: worker
+            LAZU_MIGRATION_MODE: validate
+            SESSION_SECRET: $$cap_session_secret
+            CRYPTO_SECRET: $$cap_crypto_secret
+            LOG_LEVEL: warn
+            GORM_LOG_LEVEL: error
+            TRENDING_CACHE_WARMER_BASE_URL: http://srv-captain--$$cap_appname-backend:3000
+            TRENDING_WARMER_INTERVAL_SECONDS: '600'
+            TZ: $$cap_tz
+            GOMEMLIMIT: 128MiB
+            GOGC: '50'
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+
+    $$cap_appname:
+        image: ghcr.io/lazu-ai/lazu/frontend:$$cap_lazu_version
+        restart: always
+        entrypoint:
+            - /bin/sh
+            - -c
+        command:
+            - sed -i 's/lazu-backend/srv-captain--$$cap_appname-backend/g' /etc/nginx/templates/default.conf.template && exec /docker-entrypoint.sh nginx -g 'daemon off;'
+        caproverExtra:
+            containerHttpPort: '80'
+
+caproverOneClickApp:
+    variables:
+        - id: $$cap_lazu_version
+          label: Lazu Version
+          defaultValue: v0.7.304
+          description: Check GHCR tags at https://github.com/lazu-ai/lazu/releases
+          validRegex: '/^([^\s^\/])+$/'
+        - id: $$cap_root_username
+          label: Root Username
+          defaultValue: root
+          description: Initial administrator username for the Lazu console
+          validRegex: '/^.{1,}$/'
+        - id: $$cap_root_password
+          label: Root Password
+          defaultValue: $$cap_gen_random_hex(16)
+          description: Initial administrator password (save this before deploying)
+          validRegex: '/^.{8,}$/'
+        - id: $$cap_postgres_password
+          label: PostgreSQL Password
+          defaultValue: $$cap_gen_random_hex(24)
+          description: Password for the internal PostgreSQL databases
+          validRegex: '/^.{8,}$/'
+        - id: $$cap_redis_password
+          label: Redis Password
+          defaultValue: $$cap_gen_random_hex(24)
+          description: Password for the internal Redis cache
+          validRegex: '/^.{8,}$/'
+        - id: $$cap_session_secret
+          label: Session Secret
+          defaultValue: $$cap_gen_random_hex(32)
+          description: 64-character hex secret for signing user sessions
+          validRegex: '/^.{16,}$/'
+        - id: $$cap_crypto_secret
+          label: Crypto Secret
+          defaultValue: $$cap_gen_random_hex(32)
+          description: 64-character hex secret for encrypting stored upstream credentials
+          validRegex: '/^.{16,}$/'
+        - id: $$cap_tz
+          label: Timezone
+          defaultValue: UTC
+          description: IANA timezone (for example UTC or Asia/Shanghai)
+    instructions:
+        start: |-
+            Lazu is an open-source AI gateway and billing ledger built in Go for coding agents (Claude Code, Codex, OpenCode) and video generation APIs. It provides unified OpenAI-compatible, Anthropic Messages, and Responses endpoints with per-key hard budgets, prompt-cache session affinity, and isolated ledger accounting.
+        end: |-
+            Lazu is now deployed!
+
+            1. Enable HTTPS on $$cap_appname in CapRover's HTTP Settings.
+            2. Open https://$$cap_appname.$$cap_root_domain and sign in with your configured Root Username and Root Password.
+            3. Add upstream provider keys in the Console and issue budgeted API keys for Claude Code, Codex, or OpenAI-compatible clients.
+    displayName: Lazu
+    isOfficial: true
+    description: Open-source AI gateway and usage ledger with per-key hard budgets for coding agents and video APIs.
+    documentation: https://lazu.ai/docs
