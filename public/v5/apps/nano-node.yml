@@ -28,5 +28,5 @@ caproverOneClickApp:
             Configuration, ledger and logs live in the persistent volume mounted at /root/Nano.
     displayName: Nano Node
     isOfficial: true
-    description: Full node for the Nano (XNO) network, a feeless and fast digital currency. Official nanocurrency/nano image.
+    description: Full node for the Nano (XNO) network, a feeless digital currency. Official nanocurrency/nano image.
     documentation: Based on the official Docker instructions at https://docs.nano.org/running-a-node/docker-management/
