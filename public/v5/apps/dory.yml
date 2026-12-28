@@ -1,0 +1,76 @@
+captainVersion: 5
+services:
+    $$cap_appname-db:
+        image: postgres:17.11-alpine
+        environment:
+            POSTGRES_USER: dory
+            POSTGRES_PASSWORD: $$cap_db_password
+            POSTGRES_DB: dory
+        volumes:
+            - $$cap_appname-db-data:/var/lib/postgresql/data
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+
+    $$cap_appname:
+        image: dorylab/dory:$$cap_dory_version
+        depends_on:
+            - $$cap_appname-db
+        environment:
+            DORY_RUNTIME: docker
+            NEXT_PUBLIC_DORY_RUNTIME: docker
+            DB_TYPE: postgres
+            DATABASE_URL: postgresql://dory:$$cap_db_password@srv-captain--$$cap_appname-db:5432/dory
+            BETTER_AUTH_URL: $$cap_scheme://$$cap_appname.$$cap_root_domain
+            TRUSTED_ORIGINS: $$cap_scheme://$$cap_appname.$$cap_root_domain
+            BETTER_AUTH_SECRET: $$cap_auth_secret
+            DS_SECRET_KEY: $$cap_data_key
+            NEXT_PUBLIC_REQUIRE_EMAIL_VERIFICATION: 'false'
+            DORY_LOCAL_FILES_STORAGE_DIR: /app/localdata/local-files
+            DORY_APPS_ENABLED: 'false'
+        volumes:
+            - $$cap_appname-localdata:/app/localdata
+        caproverExtra:
+            containerHttpPort: '3000'
+            websocketSupport: 'true'
+
+caproverOneClickApp:
+    variables:
+        - id: $$cap_dory_version
+          label: Dory version
+          defaultValue: 'v0.43.1'
+          description: Select a release tag from https://hub.docker.com/r/dorylab/dory/tags
+          validRegex: '/^v[0-9]+[.][0-9]+[.][0-9]+$/'
+        - id: $$cap_scheme
+          label: Public URL scheme
+          defaultValue: https
+          description: Use https and enable HTTPS after deployment. Use http only for isolated local testing.
+          validRegex: '/^https?$/'
+        - id: $$cap_db_password
+          label: PostgreSQL password
+          defaultValue: $$cap_gen_random_hex(48)
+          description: Keep the generated password or use at least 32 letters and digits.
+          validRegex: '/^[A-Za-z0-9]{32,}$/'
+        - id: $$cap_auth_secret
+          label: Authentication secret
+          defaultValue: $$cap_gen_random_hex(64)
+          description: Keep the generated secret to sign sessions.
+          validRegex: '/^[a-fA-F0-9]{64}$/'
+        - id: $$cap_data_key
+          label: Data encryption key
+          description: Run "openssl rand -base64 32" and paste the output. Back up this key to recover saved connection credentials.
+          validRegex: '/^[A-Za-z0-9+\/]{43}=$/'
+    instructions:
+        start: |-
+            Dory is a browser-based SQL client. This template installs Dory and a private PostgreSQL database for its own data.
+
+            Generate the data encryption key with openssl rand -base64 32 before deploying. Registration is open without email verification. Restrict access to trusted users. Native Dory Apps are disabled by default.
+        end: |-
+            If you selected https, enable HTTPS and Force HTTPS for $$cap_appname in HTTP Settings before signing in.
+            Open $$cap_scheme://$$cap_appname.$$cap_root_domain and create an account once the database migrations finish.
+
+            If the public URL changes, update BETTER_AUTH_URL and TRUSTED_ORIGINS to match the new origin without a trailing slash.
+            Back up PostgreSQL, /app/localdata and the secrets, especially DS_SECRET_KEY.
+    displayName: Dory
+    isOfficial: true
+    description: A self-hosted SQL client for exploring schemas, running queries and charting results across PostgreSQL, MySQL, ClickHouse and other databases.
+    documentation: https://getdory.dev/docs/deploy/self-hosting
