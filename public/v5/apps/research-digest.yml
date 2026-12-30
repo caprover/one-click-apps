@@ -1,0 +1,55 @@
+captainVersion: 5
+services:
+    # Research digest
+    $$cap_appname:
+        restart: unless-stopped
+        environment:
+            AUTOMATIO_API_KEY: $$cap_api_key
+            APP_PASSWORD: $$cap_password
+            TOPICS: $$cap_topics
+            DIGEST_HOUR_UTC: $$cap_hour
+        caproverExtra:
+            containerHttpPort: '3000'
+            dockerfileLines:
+                - FROM node:24-alpine
+                - RUN npm install --global @automatio-ai/research-digest@$$cap_version
+                - USER node
+                - ENV PORT=3000
+                - CMD ["research-digest"]
+caproverOneClickApp:
+    variables:
+        - id: $$cap_version
+          label: Version
+          defaultValue: 1.2.0
+          description: The versions are listed at https://www.npmjs.com/package/@automatio-ai/research-digest?activeTab=versions
+          validRegex: /^([^\s^\/])+$/
+        - id: $$cap_api_key
+          label: Automatio API key
+          description: Make a key with agent runs switched on at https://automatio.ai/integrations?tab=api-keys. An account starts free with 1,000 credits. Leave this empty to see a demo with a saved digest.
+          validRegex: /^\S*$/
+        - id: $$cap_password
+          label: Password
+          defaultValue: $$cap_gen_random_hex(16)
+          description: Asked before anybody can read or start a digest. At least 12 characters.
+          validRegex: /.{12,}/
+        - id: $$cap_topics
+          label: Topics
+          defaultValue: New releases of the Node.js runtime; News from the James Webb Space Telescope
+          description: What to follow, separated by a semicolon. More topics cost more credits.
+          validRegex: /.+/
+        - id: $$cap_hour
+          label: Hour of the daily run, in UTC
+          defaultValue: '6'
+          validRegex: /^([0-9]|1[0-9]|2[0-3])$/
+    instructions:
+        start: |-
+            Research digest gives an AI agent your list of topics every morning. The agent searches the web, reads the pages and writes what is new, with a link to the source of every point. You read it on a private page or in your RSS reader.
+            The agent runs at Automatio, a paid service that starts free with 1,000 credits. Without a key the app shows a demo.
+        end: |-
+            Research digest is at http://$$cap_appname.$$cap_root_domain. Turn on HTTPS for the app before you type your password.
+            The password is in the app's environment variables, as APP_PASSWORD.
+            Guide: https://github.com/automatio-co/research-digest
+    displayName: Research digest
+    isOfficial: true
+    description: An AI agent writes you a daily research digest on your topics, with sources
+    documentation: https://github.com/automatio-co/research-digest
