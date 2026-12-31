@@ -1,0 +1,29 @@
+captainVersion: 5
+services:
+    '$$cap_appname':
+        image: ghcr.io/sharpccess/enramada-community:$$cap_version
+        restart: always
+        environment:
+            ENRAMADA_DATA_DIR: /var/lib/enramada
+        volumes:
+            - '$$cap_appname-data:/var/lib/enramada'
+        caproverExtra:
+            containerHttpPort: '80'
+caproverOneClickApp:
+    variables:
+        - id: '$$cap_version'
+          label: Enramada Community Version
+          defaultValue: 'v0.84.4'
+          description: Check out their releases for the valid tags https://github.com/sharpccess/Enramada-Community/releases
+          validRegex: "/^([^\s^\/])+$/"
+    instructions:
+        start: |-
+            Self-hosted mind maps that look alive — full visual editor, maps stored only on your server. AGPL-3.0, no accounts, no telemetry.
+
+            More details: https://github.com/sharpccess/Enramada-Community
+        end: |-
+            Enramada Community has been successfully deployed!
+    displayName: Enramada Community
+    isOfficial: true
+    description: Self-hosted mind maps that look alive — full visual editor, maps stored only on your server. AGPL-3.0, no accounts, no telemetry.
+    documentation: https://github.com/sharpccess/Enramada-Community
