@@ -32,7 +32,7 @@ services:
         command:
             - sh
             - -c
-            - exec redis-server --requirepass "$$REDIS_PASSWORD" --maxmemory 256mb --maxmemory-policy noeviction --appendonly yes --appendfsync everysec
+            - exec redis-server --requirepass "$REDIS_PASSWORD" --maxmemory 256mb --maxmemory-policy noeviction --appendonly yes --appendfsync everysec
         volumes:
             - $$cap_appname-redis-data:/data
         environment:
@@ -106,6 +106,25 @@ services:
         caproverExtra:
             containerHttpPort: '80'
 
+caproverLegacyStartup:
+    $$cap_appname-redis:
+        command:
+            - docker-entrypoint.sh
+            - sh
+            - -c
+            - exec redis-server --requirepass "$REDIS_PASSWORD" --maxmemory 256mb --maxmemory-policy noeviction --appendonly yes --appendfsync everysec
+    $$cap_appname-backend:
+        command:
+            - /entrypoint.sh
+            - --log-dir
+            - /data/logs
+    $$cap_appname-worker: true
+    $$cap_appname:
+        command:
+            - /bin/sh
+            - -c
+            - sed -i 's/lazu-backend/srv-captain--$$cap_appname-backend/g' /etc/nginx/templates/default.conf.template && exec /docker-entrypoint.sh nginx -g 'daemon off;'
+
 caproverOneClickApp:
     variables:
         - id: $$cap_lazu_version
@@ -126,13 +145,13 @@ caproverOneClickApp:
         - id: $$cap_postgres_password
           label: PostgreSQL Password
           defaultValue: $$cap_gen_random_hex(24)
-          description: Password for the internal PostgreSQL databases
-          validRegex: '/^.{8,}$/'
+          description: URL-safe password for the internal PostgreSQL databases (letters, digits, . _ ~ -)
+          validRegex: '/^[A-Za-z0-9._~-]{8,}$/'
         - id: $$cap_redis_password
           label: Redis Password
           defaultValue: $$cap_gen_random_hex(24)
-          description: Password for the internal Redis cache
-          validRegex: '/^.{8,}$/'
+          description: URL-safe password for the internal Redis cache (letters, digits, . _ ~ -)
+          validRegex: '/^[A-Za-z0-9._~-]{8,}$/'
         - id: $$cap_session_secret
           label: Session Secret
           defaultValue: $$cap_gen_random_hex(32)
