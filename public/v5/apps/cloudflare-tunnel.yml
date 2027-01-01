@@ -21,7 +21,7 @@ caproverOneClickApp:
           description: 'Your Cloudflare tunnel token. This is required to authenticate the tunnel with Cloudflare.'
         - id: $$cap_cloudflared_version
           label: Cloudflare Cloudflared Version
-          defaultValue: '2026.9.3'
+          defaultValue: '2026.12.0'
           description: 'The version of Cloudflare Cloudflared to use.'
     instructions:
         start: >-

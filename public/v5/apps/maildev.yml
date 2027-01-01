@@ -19,7 +19,7 @@ caproverOneClickApp:
     variables:
         - id: $$cap_maildev_version
           label: MailDev Version
-          defaultValue: 2.1.0
+          defaultValue: 2.2.1
           description: Check out their Docker page for the valid tags https://hub.docker.com/r/maildev/maildev/tags
           validRegex: /^([^\s^\/])+$/
         - id: $$cap_maildev_smtp_port

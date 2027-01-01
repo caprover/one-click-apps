@@ -86,7 +86,7 @@ caproverOneClickApp:
         - id: $$cap_POSTGRES_VERSION
           label: Database | Version
           description: PostgreSQL version. Check out their valid tags at https://hub.docker.com/_/postgres/tags
-          defaultValue: '15.0-alpine'
+          defaultValue: '15.20-alpine'
           validRegex: /.{1,}/
         - id: $$cap_POSTGRES_DATABASE
           label: Database | Name
